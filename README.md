@@ -14,6 +14,11 @@ This repository gives camera owners, researchers, and tinkerers the tools to **i
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **DMC-TZ6 / DMC-ZS1** | Venus Engine IV (MN103S) | `TZ6__120.bin`, `TZ6__130.bin` | 10 | `0x77900000` | **100% Bit-for-Bit** | [lumix-tz6-firmware-tools](https://github.com/iampaulc/lumix-tz6-firmware-tools) |
 | **DMC-FZ45 / DMC-FZ40** | Venus Engine HD II (MN103S) | `FZ45_V11.bin` | 15 | `0x77880000` | **100% Bit-for-Bit** | [lumix-fz45-firmware-tools](https://github.com/iampaulc/lumix-fz45-firmware-tools) |
+| **DMC-LX3** | Venus Engine IV (MN103S) | `LX3__220.bin` | 8 | `0x77be0000` | **100% Bit-for-Bit** | [lumix-lx3-firmware-tools](https://github.com/iampaulc/lumix-lx3-firmware-tools) |
+| **DMC-LX5** | Venus Engine FHD (MN103S) | `LX5__V20.bin` | 15 | `0x77880000` | **100% Bit-for-Bit** | [lumix-lx5-firmware-tools](https://github.com/iampaulc/lumix-lx5-firmware-tools) |
+| **DMC-TZ10 / DMC-ZS7** | Venus Engine HD II (MN103S) | `TZ10_V12.bin` | 16 | `0x77880000` | **100% Bit-for-Bit** | [lumix-tz10-firmware-tools](https://github.com/iampaulc/lumix-tz10-firmware-tools) |
+| **DMC-FZ100** | Venus Engine FHD (MN103S) | `FZ100V13.bin` | 15 | `0x7b800000` | **100% Bit-for-Bit** | [lumix-fz100-firmware-tools](https://github.com/iampaulc/lumix-fz100-firmware-tools) |
+| **DMC-TZ7 / DMC-ZS3** | Venus Engine HD (MN103S) | `TZ7__130.bin` | 13 | `0x77900000` | **100% Bit-for-Bit** | [lumix-tz7-firmware-tools](https://github.com/iampaulc/lumix-tz7-firmware-tools) |
 
 Any other Panasonic Lumix camera using **`UPD\0`** containers with `encMode = 1` and `hashMode = 2` (2008–2012+ Venus Engine IV / V / HD / HD II era — e.g. TZ7, TZ8, TZ10, FZ38, LX3, LX5, FT1/FT2, etc.) is a prime candidate. Pull requests adding newly tested models to the table above are welcome!
 
