@@ -12,7 +12,7 @@ This repository gives camera owners, researchers, and tinkerers the tools to **i
 
 | Model | SoC / CPU | Firmware Tested | Partitions | SDRAM VMA (auto) | Roundtrip SHA-256 | Companion Repo |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **DMC-TZ6 / DMC-ZS1** | Venus Engine IV (MN103S) | `TZ6__120.bin`, `TZ6__130.bin` | 10 | `0x77900000` | **100% Bit-for-Bit** | [lumix-tz6-firmware-tools](https://github.com/iampaulc/lumix-tz6-firmware-tools) |
+| **DMC-TZ6 / DMC-ZS1** | Venus Engine IV (MN103S) | `TZ6__120.bin`, `TZ6__130.bin` | 10 | `0x77900000` | **100% Bit-for-Bit + Real Hardware Flash** | [lumix-tz6-firmware-tools](https://github.com/iampaulc/lumix-tz6-firmware-tools) |
 | **DMC-FZ45 / DMC-FZ40** | Venus Engine HD II (MN103S) | `FZ45_V11.bin` | 15 | `0x77880000` | **100% Bit-for-Bit** | [lumix-fz45-firmware-tools](https://github.com/iampaulc/lumix-fz45-firmware-tools) |
 | **DMC-LX3** | Venus Engine IV (MN103S) | `LX3__220.bin` | 8 | `0x77be0000` | **100% Bit-for-Bit** | [lumix-lx3-firmware-tools](https://github.com/iampaulc/lumix-lx3-firmware-tools) |
 | **DMC-LX5** | Venus Engine FHD (MN103S) | `LX5__V20.bin` | 15 | `0x77880000` | **100% Bit-for-Bit** | [lumix-lx5-firmware-tools](https://github.com/iampaulc/lumix-lx5-firmware-tools) |
@@ -45,6 +45,7 @@ Panasonic's `UPD` container (`0x000..0x1FF` plaintext outer header, `0x200..EOF`
    $$\text{idx} \leftarrow \text{idx} + 1 + (\text{popcount}_{32}(P_i) \bmod 2)$$
    *Even bit-count plaintext words advance `idx` by `+1`; odd bit-count words skip an extra MT19937 word (`+2`).*
 3. **Integrity Check**: Bytes `0x040..0x04F` of the outer header store `MD5(Plaintext[payloadOffset .. payloadOffset + payloadLength])`.
+4. **Update Acceptance Gate (`buildRev`)**: Bytes `0x01C..0x01D` (mirrored at `payloadOffset + 0x10` and `program + 0x802`) store a monotonic 16-bit **build revision counter** (e.g. `0x0049` on TZ6 v1.20 → `0x004B` on v1.30). The camera's updater checks `newRev > currentRev` before prompting for an update; `encrypt --version X.YY` now bumps this counter automatically (or you can set an explicit value via `--rev 0x004C`).
 
 ---
 
@@ -68,8 +69,10 @@ node lumix_fw_tool.mjs unpack FIRMWARE_DECRYPTED.bin ./decrypted_partitions
 # 5. Repack edited partitions back into a decrypted firmware image
 node lumix_fw_tool.mjs repack FIRMWARE_DECRYPTED.bin ./decrypted_partitions FIRMWARE_MOD_DEC.bin
 
-# 6. Re-encrypt & re-sign (recalculates MD5 @0x040 and updates BCD version)
+# 6. Re-encrypt & re-sign (recalculates MD5 @0x040, updates BCD version & bumps buildRev)
 node lumix_fw_tool.mjs encrypt FIRMWARE_MOD_DEC.bin FIRMWARE_CUSTOM.bin --version 1.40
+# Optional explicit build revision override:
+# node lumix_fw_tool.mjs encrypt FIRMWARE_MOD_DEC.bin FIRMWARE_CUSTOM.bin --version 1.40 --rev 0x004c
 
 # 7. Wrap 01_program.bin as an ELF32 EM_MN10300 for Ghidra (auto-detects SDRAM load address)
 node lumix_fw_tool.mjs wrap-elf decrypted_partitions/01_program.bin program.elf auto

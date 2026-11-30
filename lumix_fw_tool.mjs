@@ -18,7 +18,7 @@
  * Usage:
  *   node lumix_fw_tool.mjs info     <firmware.bin>
  *   node lumix_fw_tool.mjs decrypt  <firmware.bin> [out_decrypted.bin] [--key <32-hex>]
- *   node lumix_fw_tool.mjs encrypt  <decrypted.bin> [out_encrypted.bin] [--version X.YY] [--key <32-hex>]
+ *   node lumix_fw_tool.mjs encrypt  <decrypted.bin> [out_encrypted.bin] [--version X.YY] [--rev <num|0xHex>] [--key <32-hex>]
  *   node lumix_fw_tool.mjs unpack   <decrypted.bin> [out_dir]
  *   node lumix_fw_tool.mjs repack   <base_decrypted.bin> <partitions_dir> [out_decrypted.bin]
  *   node lumix_fw_tool.mjs wrap-elf <01_program.bin> [out.elf] [auto|0x77900000]
@@ -120,7 +120,7 @@ function parseUpdHeader(buf) {
     headerSize: buf.readUInt32LE(0x04),
     formatVerHex: '0x' + buf.readUInt32LE(0x08).toString(16).padStart(8, '0'),
     modelId: modelRaw.subarray(0, z === -1 ? 16 : z).toString('ascii'),
-    platformCode: buf.readUInt16LE(0x1c),
+    buildRev: buf.readUInt16LE(0x1c),
     fwVersionBcd,
     fwVersionStr: `${(fwVersionBcd >> 8).toString(16)}.${(fwVersionBcd & 0xff).toString(16).padStart(2, '0')}`,
     hashMode: buf.readUInt32LE(0x2c),
@@ -178,7 +178,7 @@ function cmdInfo(filePath) {
   const entropy = shannonEntropy(payload);
   console.log('=== PANASONIC LUMIX UNIVERSAL UPD INSPECTOR ===');
   console.log(`File                  : ${path.resolve(filePath)} (${buf.length} bytes / 0x${buf.length.toString(16)})`);
-  console.log(`Model / Platform      : "${info.modelId}" (0x${info.platformCode.toString(16).padStart(4, '0')})`);
+  console.log(`Model / Build Rev     : "${info.modelId}" (rev 0x${info.buildRev.toString(16).padStart(4, '0')})`);
   console.log(`Firmware Version BCD  : v${info.fwVersionStr} (0x${info.fwVersionBcd.toString(16).padStart(4, '0')})`);
   console.log(`Format / Enc / Hash   : ${info.formatVerHex} / encMode=${info.encMode} / hashMode=${info.hashMode}`);
   console.log(`Payload Range         : 0x${info.payloadOffset.toString(16)} .. +0x${info.payloadLength.toString(16)}`);
@@ -219,23 +219,50 @@ function cmdDecrypt(inPath, outPath, keyHex) {
   if (!ok) process.exit(2);
 }
 
-function cmdEncrypt(inPlainPath, outEncPath, newVerStr, keyHex) {
+function cmdEncrypt(inPlainPath, outEncPath, newVerStr, newRevStr, keyHex) {
   const plain = Buffer.from(fs.readFileSync(inPlainPath));
   const info = parseUpdHeader(plain);
 
+  let progOff = -1;
+  try {
+    const progPart = parsePartitions(plain).find(p => p.name === 'program');
+    if (progPart) progOff = progPart.fileOff;
+  } catch {}
+
+  const oldBcd = info.fwVersionBcd;
+  const oldRev = info.buildRev;
+  let newBcd = oldBcd;
+
   if (newVerStr) {
     const [maj, min = '00'] = newVerStr.split('.');
-    const oldBcd = info.fwVersionBcd;
-    const newBcd = ((parseInt(maj, 16) & 0xff) << 8) | (parseInt(min.padEnd(2, '0'), 16) & 0xff);
+    newBcd = ((parseInt(maj, 16) & 0xff) << 8) | (parseInt(min.padEnd(2, '0'), 16) & 0xff);
     plain.writeUInt16LE(newBcd, 0x01e);
     const innerVerOff = info.payloadOffset + 0x12; // 0x212
     if (plain.readUInt16LE(innerVerOff) === oldBcd) {
       plain.writeUInt16LE(newBcd, innerVerOff);
     }
-    if (plain.length > 0x4e02 && plain.readUInt16LE(0x4e00) === oldBcd) {
-      plain.writeUInt16LE(newBcd, 0x4e00);
+    if (progOff !== -1 && plain.length > progOff + 0x802 && plain.readUInt16LE(progOff + 0x800) === oldBcd) {
+      plain.writeUInt16LE(newBcd, progOff + 0x800);
     }
     console.log(`Version BCD updated: 0x${oldBcd.toString(16).padStart(4, '0')} -> 0x${newBcd.toString(16).padStart(4, '0')} (v${newVerStr})`);
+  }
+
+  // Build revision counter (@0x01c / @0x210 / program+0x802): camera rejects updates unless newRev > currentRev
+  if (newRevStr || newVerStr) {
+    const newRev = newRevStr
+      ? (Number(newRevStr) & 0xffff)
+      : (oldRev === oldBcd ? newBcd : ((oldRev + 1) & 0xffff));
+    if (newRev !== oldRev) {
+      plain.writeUInt16LE(newRev, 0x01c);
+      const innerRevOff = info.payloadOffset + 0x10; // 0x210
+      if (plain.readUInt16LE(innerRevOff) === oldRev) {
+        plain.writeUInt16LE(newRev, innerRevOff);
+      }
+      if (progOff !== -1 && plain.length > progOff + 0x804 && plain.readUInt16LE(progOff + 0x802) === oldRev) {
+        plain.writeUInt16LE(newRev, progOff + 0x802);
+      }
+      console.log(`Build Rev updated  : 0x${oldRev.toString(16).padStart(4, '0')} -> 0x${newRev.toString(16).padStart(4, '0')}`);
+    }
   }
 
   const md5Plain = crypto.createHash('md5')
@@ -408,13 +435,13 @@ const [, , cmd, a1, a2, a3] = process.argv;
 const keyHex = getFlag('--key') || DEFAULT_KEY_HEX;
 
 if (!cmd || cmd === '--help' || cmd === '-h') {
-  console.log('Usage: node lumix_fw_tool.mjs <info|decrypt|encrypt|unpack|repack|wrap-elf|scan> [args...] [--version X.YY] [--key <32-hex>]');
+  console.log('Usage: node lumix_fw_tool.mjs <info|decrypt|encrypt|unpack|repack|wrap-elf|scan> [args...] [--version X.YY] [--rev <num|0xHex>] [--key <32-hex>]');
   process.exit(0);
 }
 
 if (cmd === 'info') cmdInfo(a1);
 else if (cmd === 'decrypt') cmdDecrypt(a1, a2 || a1.replace(/\.bin$/i, '_DECRYPTED.bin'), keyHex);
-else if (cmd === 'encrypt') cmdEncrypt(a1, a2 || a1.replace(/_DECRYPTED\.bin$/i, '_CUSTOM.bin'), getFlag('--version'), keyHex);
+else if (cmd === 'encrypt') cmdEncrypt(a1, a2 || a1.replace(/_DECRYPTED\.bin$/i, '_CUSTOM.bin'), getFlag('--version'), getFlag('--rev'), keyHex);
 else if (cmd === 'unpack') cmdUnpack(a1, a2 || 'decrypted_partitions');
 else if (cmd === 'repack') cmdRepack(a1, a2 || 'decrypted_partitions', a3 || a1.replace(/\.bin$/i, '_REPACKED.bin'));
 else if (cmd === 'wrap-elf') cmdWrapElf(a1, a2 || a1.replace(/\.bin$/i, '.elf'), a3 || 'auto');
