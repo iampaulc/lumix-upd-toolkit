@@ -1,0 +1,88 @@
+# lumix-upd-toolkit
+
+**Universal, zero-dependency reverse-engineering & modding toolkit for Panasonic Lumix `UPD` Mode 2 camera firmwares (MN103S / AM33 / Venus Engine).**
+
+This repository gives camera owners, researchers, and tinkerers the tools to **inspect, decrypt, unpack, analyze, modify, repack, and re-sign** their own Panasonic Lumix firmware `.bin` files — including models that were never supported by PTool.
+
+> **No proprietary firmware binaries are hosted in this repository.** Bring your own official `.bin` update file downloaded from Panasonic's support site.
+
+---
+
+## Verified Camera Compatibility
+
+| Model | SoC / CPU | Firmware Tested | Partitions | SDRAM VMA (auto) | Roundtrip SHA-256 | Companion Repo |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **DMC-TZ6 / DMC-ZS1** | Venus Engine IV (MN103S) | `TZ6__120.bin`, `TZ6__130.bin` | 10 | `0x77900000` | **100% Bit-for-Bit** | [lumix-tz6-firmware-tools](https://github.com/iampaulc/lumix-tz6-firmware-tools) |
+| **DMC-FZ45 / DMC-FZ40** | Venus Engine HD II (MN103S) | `FZ45_V11.bin` | 15 | `0x77880000` | **100% Bit-for-Bit** | [lumix-fz45-firmware-tools](https://github.com/iampaulc/lumix-fz45-firmware-tools) |
+
+Any other Panasonic Lumix camera using **`UPD\0`** containers with `encMode = 1` and `hashMode = 2` (2008–2012+ Venus Engine IV / V / HD / HD II era — e.g. TZ7, TZ8, TZ10, FZ38, LX3, LX5, FT1/FT2, etc.) is a prime candidate. Pull requests adding newly tested models to the table above are welcome!
+
+---
+
+## How Panasonic `UPD` Mode 2 Works
+
+Panasonic's `UPD` container (`0x000..0x1FF` plaintext outer header, `0x200..EOF` encrypted payload) uses a custom stream cipher built on **Mersenne Twister (`MT19937`)** with a **plaintext-parity index skip**:
+
+1. **PRNG Initialization**: Standard `MT19937` (`N=624`, `M=397`, `MATRIX_A=0x9908B0DF`) seeded via `init_by_array()` with a 16-byte Little-Endian key (`0c9ef8efe6cd114f1f441e3e6735c285`).
+2. **Stream Cipher** (for each 32-bit Little-Endian word $P_i$ from `payloadOffset` to EOF):
+   $$C_i = P_i \oplus \text{temper}(W_{\text{idx}})$$
+   $$\text{idx} \leftarrow \text{idx} + 1 + (\text{popcount}_{32}(P_i) \bmod 2)$$
+   *Even bit-count plaintext words advance `idx` by `+1`; odd bit-count words skip an extra MT19937 word (`+2`).*
+3. **Integrity Check**: Bytes `0x040..0x04F` of the outer header store `MD5(Plaintext[payloadOffset .. payloadOffset + payloadLength])`.
+
+---
+
+## Quick Start
+
+Requires **[Node.js](https://nodejs.org/) v18+** (zero `npm install` needed).
+
+```bash
+# 1. Inspect header metadata (model, version, encMode, hashMode, MD5, entropy)
+node lumix_fw_tool.mjs info FIRMWARE.bin
+
+# 2. Decrypt & verify MD5 integrity
+node lumix_fw_tool.mjs decrypt FIRMWARE.bin FIRMWARE_DECRYPTED.bin
+
+# 3. Instant X-ray scan (SDRAM VMA, code cave, service files, RAW/AVCHD, OSD battery lockout)
+node lumix_fw_tool.mjs scan FIRMWARE_DECRYPTED.bin
+
+# 4. Unpack all internal partitions + partitions.json manifest
+node lumix_fw_tool.mjs unpack FIRMWARE_DECRYPTED.bin ./decrypted_partitions
+
+# 5. Repack edited partitions back into a decrypted firmware image
+node lumix_fw_tool.mjs repack FIRMWARE_DECRYPTED.bin ./decrypted_partitions FIRMWARE_MOD_DEC.bin
+
+# 6. Re-encrypt & re-sign (recalculates MD5 @0x040 and updates BCD version)
+node lumix_fw_tool.mjs encrypt FIRMWARE_MOD_DEC.bin FIRMWARE_CUSTOM.bin --version 1.40
+
+# 7. Wrap 01_program.bin as an ELF32 EM_MN10300 for Ghidra (auto-detects SDRAM load address)
+node lumix_fw_tool.mjs wrap-elf decrypted_partitions/01_program.bin program.elf auto
+```
+
+### Custom Key Override
+If a Lumix model uses a different 16-byte MT19937 seed, pass `--key <32-hex-chars>` to `decrypt` or `encrypt`:
+```bash
+node lumix_fw_tool.mjs decrypt MODEL.bin MODEL_DEC.bin --key 0c9ef8efe6cd114f1f441e3e6735c285
+```
+
+---
+
+## Full Ghidra 12.x Decompilation Workflow (MN103S / AM33)
+
+1. Install **Ghidra 12.x** with the **GhidraMn10300** processor module (`mn10300:LE:32:default`).
+2. Wrap `01_program.bin` using `wrap-elf ... auto`.
+3. Import into Ghidra GUI or run headless with the bundled `ghidra_scripts/ExportAllC.java` to export every function to plain C:
+   ```bash
+   analyzeHeadless ./ghidra_project fw_proj \
+     -import program.elf \
+     -processor "mn10300:LE:32:default" \
+     -scriptPath ./ghidra_scripts \
+     -postScript ExportAllC.java ./decompiled program_all.c -overwrite
+   ```
+
+---
+
+## Disclaimer & Safety Warning
+
+- **Use at your own risk.** Flashing modified firmware to a camera can permanently brick it if `00_boot.bin` or critical startup code is damaged. Never modify `00_boot.bin`, always test roundtrip SHA-256 first, and always flash with a fully charged battery.
+- This project is an independent, clean-room reverse-engineering toolkit for research, interoperability, and hardware ownership. It is not affiliated with or endorsed by Panasonic Corporation.

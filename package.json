@@ -1,0 +1,26 @@
+{
+  "name": "lumix-upd-toolkit",
+  "version": "1.0.0",
+  "description": "Universal zero-dependency CLI to inspect, decrypt, unpack, repack, re-sign, and prepare Ghidra ELF32 images for Panasonic Lumix UPD Mode 2 (MN103S / Venus Engine) camera firmwares.",
+  "type": "module",
+  "main": "lumix_fw_tool.mjs",
+  "bin": {
+    "lumix-fw": "./lumix_fw_tool.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "panasonic",
+    "lumix",
+    "firmware",
+    "reverse-engineering",
+    "mn10300",
+    "mn103s",
+    "mt19937",
+    "ghidra",
+    "camera-modding"
+  ],
+  "author": "iampaulc",
+  "license": "MIT"
+}
