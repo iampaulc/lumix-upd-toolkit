@@ -46,6 +46,7 @@ Panasonic's `UPD` container (`0x000..0x1FF` plaintext outer header, `0x200..EOF`
    *Even bit-count plaintext words advance `idx` by `+1`; odd bit-count words skip an extra MT19937 word (`+2`).*
 3. **Integrity Check**: Bytes `0x040..0x04F` of the outer header store `MD5(Plaintext[payloadOffset .. payloadOffset + payloadLength])`.
 4. **Update Acceptance Gate (`buildRev`)**: Bytes `0x01C..0x01D` (mirrored at `payloadOffset + 0x10` and `program + 0x802`) store a monotonic 16-bit **build revision counter** (e.g. `0x0049` on TZ6 v1.20 → `0x004B` on v1.30). The camera's updater checks `newRev > currentRev` before prompting for an update; `encrypt --version X.YY` now bumps this counter automatically (or you can set an explicit value via `--rev 0x004C`).
+5. **Hardware OSD CLUT Palette (`eep_fix` Mirror & Signed YCbCr)**: On Venus Engine IV (verified on DMC-TZ6), OSD CLUT palettes at `program + 0xF600` are **mirrored in `06_eep_fix.bin` (`+0x4600`)**, which overwrites `0x7790B000..0x7790FFFF` at boot — so palette mods must patch both partitions. Each 16-bit LE entry encodes `(Y << 8) | (Cb4 << 4) | Cr4` where `Cb4` and `Cr4` are **signed 4-bit two's complement** (`0x0 = 0`, `0x1..0x7 = +16..+112`, `0x8..0xF = -128..-16`).
 
 ---
 
