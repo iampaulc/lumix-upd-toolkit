@@ -20,7 +20,7 @@ This repository gives camera owners, researchers, and tinkerers the tools to **i
 | **DMC-FZ100** | Venus Engine FHD (MN103S) | `FZ100V13.bin` | 15 | `0x7b800000` | **100% Bit-for-Bit** | [lumix-fz100-firmware-tools](https://github.com/iampaulc/lumix-fz100-firmware-tools) |
 | **DMC-TZ7 / DMC-ZS3** | Venus Engine HD (MN103S) | `TZ7__130.bin` | 13 | `0x77900000` | **100% Bit-for-Bit** | [lumix-tz7-firmware-tools](https://github.com/iampaulc/lumix-tz7-firmware-tools) |
 | **DMC-TZ8 / DMC-ZS5** | Venus Engine HD II (MN103S) | `TZ8__V11.bin` | 15 | `0x77900000` | **100% Bit-for-Bit** | [lumix-tz8-firmware-tools](https://github.com/iampaulc/lumix-tz8-firmware-tools) |
-| **DMC-TZ20 / DMC-ZS10** | Venus Engine FHD (MN103S) | `TZ20_V12.bin` | 17 | `0x7b600000` | **100% Bit-for-Bit** | Verified (17,256 funcs) |
+| **DMC-TZ20 / DMC-ZS10** | Venus Engine FHD (MN103S) | `TZ20_V12.bin` | 17 | `0x7b600000` | **100% Bit-for-Bit** | [lumix-tz20-firmware-tools](https://github.com/iampaulc/lumix-tz20-firmware-tools) |
 | **DMC-FT1 / DMC-TS1** | Venus Engine HD (MN103S) | `FT1__120.bin` | 13 | `0x77900000` | **100% Bit-for-Bit** | [lumix-ft1-firmware-tools](https://github.com/iampaulc/lumix-ft1-firmware-tools) |
 | **DMC-FT2 / DMC-TS2** | Venus Engine HD II (MN103S) | `FT2__V11.bin` | 15 | `0x77880000` | **100% Bit-for-Bit** | [lumix-ft2-firmware-tools](https://github.com/iampaulc/lumix-ft2-firmware-tools) |
 | **DMC-FT3 / DMC-TS3** | Venus Engine FHD (MN103S) | `FT3__V12.bin` | 17 | `0x7b700000` | **100% Bit-for-Bit** | [lumix-ft3-firmware-tools](https://github.com/iampaulc/lumix-ft3-firmware-tools) |
