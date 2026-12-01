@@ -146,12 +146,12 @@ If you own an `encMode=3` camera (or donor board) and can pull a raw **SPI NOR f
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- |
 | **GFX 50R** | GFX/Other | `GXUP0002.DAT` (v3.17) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
 | **GFX 50S** | GFX/Other | `GXUP0001.DAT` (v4.82) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
-| **X-A1** | other | `FWUP0003.DAT` (v1.80) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
-| **X-A2** | other | `FWUP0006.DAT` (v1.48) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
-| **X-E1** | EXR Processor Pro | `FWUP0001.DAT` (v2.113) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
-| **X-E2** | EXR Processor II | `FWUP0004.DAT` (v4.17) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
-| **X-E2S** | EXR Processor II | `FWUP0009.DAT` (v1.17) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
-| **X-E3** | X-Processor Pro | `FWUP0014.DAT` (v1.50) | Type 5 | 4 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+| **X-A1** | other | `FWUP0003.DAT` (v1.80) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-x-a1-firmware-tools](https://github.com/iampaulc/fujifilm-x-a1-firmware-tools) |
+| **X-A2** | other | `FWUP0006.DAT` (v1.48) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-x-a2-firmware-tools](https://github.com/iampaulc/fujifilm-x-a2-firmware-tools) |
+| **X-E1** | EXR Processor Pro | `FWUP0001.DAT` (v2.113) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-x-e1-firmware-tools](https://github.com/iampaulc/fujifilm-x-e1-firmware-tools) |
+| **X-E2** | EXR Processor II | `FWUP0004.DAT` (v4.17) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-x-e2-firmware-tools](https://github.com/iampaulc/fujifilm-x-e2-firmware-tools) |
+| **X-E2S** | EXR Processor II | `FWUP0009.DAT` (v1.17) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-x-e2s-firmware-tools](https://github.com/iampaulc/fujifilm-x-e2s-firmware-tools) |
+| **X-E3** | X-Processor Pro | `FWUP0014.DAT` (v1.50) | Type 5 | 4 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-x-e3-firmware-tools](https://github.com/iampaulc/fujifilm-x-e3-firmware-tools) |
 | **X-M1** | EXR Processor II | `FWUP0002.DAT` (v1.80) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
 | **X-Pro1** | EXR Processor Pro | `FPUPDATE.DAT` (v3.130) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
 | **X-Pro2** | X-Processor Pro | `FWUP0008.DAT` (v5.17) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
@@ -178,8 +178,8 @@ If you own an `encMode=3` camera (or donor board) and can pull a raw **SPI NOR f
 
 | Model | Processor | Firmware Tested | Type | Streams | Signing / Protection | Companion Repo |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- |
-| **GFX100RF** | GFX/Other | `GXUP0008.DAT` (v1.20) | Type 8 | 6 (AArch64 (64-bit)) | ECDSA P-256 (72B) | *Pending* |
-| **GFX100S** | GFX/Other | `GXUP0004.DAT` (v2.19) | Type 6 | 4 (ARM32 (32-bit)) | XP5 Setup Envelope | *Pending* |
+| **GFX100RF** | GFX/Other | `GXUP0008.DAT` (v1.20) | Type 8 | 6 (AArch64 (64-bit)) | ECDSA P-256 (72B) | [fujifilm-gfx100rf-firmware-tools](https://github.com/iampaulc/fujifilm-gfx100rf-firmware-tools) |
+| **GFX100S** | GFX/Other | `GXUP0004.DAT` (v2.19) | Type 6 | 4 (ARM32 (32-bit)) | XP5 Setup Envelope | [fujifilm-gfx100s-firmware-tools](https://github.com/iampaulc/fujifilm-gfx100s-firmware-tools) |
 | **X-E4** | X-Processor 4 | `FWUP0026.DAT` (v2.01) | Type 6 | 4 (ARM32 (32-bit)) | XP5 Setup Envelope | *Pending* |
 | **X-E5** | X-Processor 5 | `FWUP0036.DAT` (v1.18) | Type 8 | 7 (AArch64 (64-bit)) | ECDSA P-256 (72B) | *Pending* |
 | **X-H2** | X-Processor 5 | `FWUP0028.DAT` (v5.51) | Type 6 | 4 (AArch64 (64-bit)) | XP5 Setup Envelope | *Pending* |
