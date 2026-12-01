@@ -13,6 +13,13 @@
 | :---: | :---: | :---: | :---: |
 | **42** *(39 Lumix + 3 Leica)* | **380,000+** *(Ghidra 12.2 MN103S)* | **99.91%** | `encMode=1` (MT19937) · `encMode=2` (AES-128-CBC) · Raw 34B M4/3 |
 
+<p align="center">
+  <a href="#verified-camera-compatibility-42-models">Compatibility</a> ·
+  <a href="#partial-support--newer-encmode--3--hashmode--3-containers-read-only-no-cfw">Partial <code>encMode=3</code></a> ·
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#how-panasonic-upd-mode-2-works">Crypto Specs</a>
+</p>
+
 This repository gives camera owners, researchers, and tinkerers the tools to **inspect, decrypt, unpack, analyze, modify, repack, and re-sign** their own Panasonic Lumix firmware `.bin` files — including models that were never supported by PTool.
 
 > **No proprietary firmware binaries are hosted in this repository.** Bring your own official `.bin` update file downloaded from Panasonic's support site.
@@ -75,7 +82,7 @@ This repository gives camera owners, researchers, and tinkerers the tools to **i
 </details>
 
 <details>
-<summary><strong>Compact — FS / FX / ZX Series (6 models: <code>encMode=1</code> MT19937)</strong></summary>
+<summary><strong>Compact — FS / FX / FH / FP / LS / S / ZX Series (18 models: <code>encMode=1</code> MT19937)</strong></summary>
 
 | Model | SoC / CPU | Firmware Tested | Partitions | SDRAM VMA (auto) | Roundtrip SHA-256 | Companion Repo |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -111,7 +118,7 @@ This repository gives camera owners, researchers, and tinkerers the tools to **i
 
 </details>
 
-Any other Panasonic Lumix camera using **`UPD\0`** containers with `encMode = 1` and `hashMode = 2` (2008–2012+ Venus Engine IV / V / HD / HD II era — e.g. TZ7, TZ8, TZ10, FZ38, LX3, LX5, FT1/FT2, etc.) is a prime candidate. Pull requests adding newly tested models to the table above are welcome!
+Any other 2008–2012 Panasonic Lumix or rebadged Leica camera using **`UPD\0`** containers with `encMode = 1` and `hashMode = 2` (e.g. `FZ38`, `FZ47/48`, `FZ150`, `V-Lux 2/3/30`, etc.) is a prime candidate. Pull requests adding newly tested models to the tables above are welcome!
 
 ### Partial Support — Newer `encMode = 3 / hashMode = 3` Containers (Read-Only, NO CFW)
 
