@@ -44,7 +44,15 @@ function detectBrand(filePath, explicitBrand) {
 }
 
 export function main(argv = process.argv) {
-  const [, , cmd, a1, a2, a3] = argv;
+  const posArgs = [];
+  for (let i = 2; i < argv.length; i++) {
+    if (['--key', '--version', '--rev', '--brand'].includes(argv[i])) {
+      i++;
+      continue;
+    }
+    posArgs.push(argv[i]);
+  }
+  const [cmd, a1, a2, a3] = posArgs;
   if (!cmd || cmd === '--help' || cmd === '-h') {
     console.log('Usage: node open-camera-firmware.mjs <command> [args...] [--brand lumix|leica|fujifilm] [--version X.YY] [--rev <num|0xHex>] [--key <32-hex>]');
     console.log('');
@@ -60,8 +68,10 @@ export function main(argv = process.argv) {
     ? lumix
     : detectBrand(a1, explicitBrand);
 
+  const explicitKeyHex = getFlag(argv, '--key');
   const opts = {
-    keyHex: getFlag(argv, '--key') || lumix.DEFAULT_KEY_HEX,
+    explicitKeyHex,
+    keyHex: explicitKeyHex || lumix.DEFAULT_KEY_HEX,
     version: getFlag(argv, '--version'),
     rev: getFlag(argv, '--rev'),
   };
