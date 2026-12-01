@@ -156,10 +156,10 @@ If you own an `encMode=3` camera (or donor board) and can pull a raw **SPI NOR f
 | **X-Pro1** | EXR Processor Pro | `FPUPDATE.DAT` (v3.130) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
 | **X-Pro2** | X-Processor Pro | `FWUP0008.DAT` (v5.17) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
 | **X-S1** | EXR Processor | `FPUPDATE.DAT` (v1.02) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-x-s1-firmware-tools](https://github.com/iampaulc/fujifilm-x-s1-firmware-tools) |
-| **X-T1** | EXR Processor II | `FWUP0005.DAT` (v5.82) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
-| **X-T10** | EXR Processor II | `FWUP0007.DAT` (v1.49) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
-| **X-T2** | X-Processor Pro | `FWUP0010.DAT` (v4.65) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
-| **X-T20** | X-Processor Pro | `FWUP0013.DAT` (v2.17) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+| **X-T1** | EXR Processor II | `FWUP0005.DAT` (v5.82) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-x-t1-firmware-tools](https://github.com/iampaulc/fujifilm-x-t1-firmware-tools) |
+| **X-T10** | EXR Processor II | `FWUP0007.DAT` (v1.49) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-x-t10-firmware-tools](https://github.com/iampaulc/fujifilm-x-t10-firmware-tools) |
+| **X-T2** | X-Processor Pro | `FWUP0010.DAT` (v4.65) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-x-t2-firmware-tools](https://github.com/iampaulc/fujifilm-x-t2-firmware-tools) |
+| **X-T20** | X-Processor Pro | `FWUP0013.DAT` (v2.17) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-x-t20-firmware-tools](https://github.com/iampaulc/fujifilm-x-t20-firmware-tools) |
 | **X10** | EXR Processor | `FPUPDATE.DAT` (v2.01) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
 | **X100F** | X-Processor Pro | `FPUPDATE.DAT` (v2.18) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
 | **X100S** | EXR Processor II | `FPUPDATE.DAT` (v1.33) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
@@ -186,13 +186,13 @@ If you own an `encMode=3` camera (or donor board) and can pull a raw **SPI NOR f
 | **X-H2S** | X-Processor 5 | `FWUP0027.DAT` (v7.49) | Type 6 | 4 (AArch64 (64-bit)) | XP5 Setup Envelope | [fujifilm-x-h2s-firmware-tools](https://github.com/iampaulc/fujifilm-x-h2s-firmware-tools) |
 | **X-M5** | X-Processor 5 | `FWUP0034.DAT` (v1.48) | Type 8 | 7 (AArch64 (64-bit)) | ECDSA P-256 (72B) | [fujifilm-x-m5-firmware-tools](https://github.com/iampaulc/fujifilm-x-m5-firmware-tools) |
 | **X-Pro3** | X-Processor 4 | `FWUP0021.DAT` (v2.00) | Type 6 | 2 (ARM32 (32-bit)) | XP5 Setup Envelope | *Pending* |
-| **X-S10** | X-Processor 4 | `FWUP0025.DAT` (v3.17) | Type 6 | 4 (ARM32 (32-bit)) | XP5 Setup Envelope | *Pending* |
-| **X-S20** | X-Processor 5 | `FWUP0031.DAT` (v3.48) | Type 6 | 4 (AArch64 (64-bit)) | XP5 Setup Envelope | *Pending* |
-| **X-T3** | X-Processor 4 | `FWUP0019.DAT` (v5.17) | Type 6 | 2 (ARM32 (32-bit)) | XP5 Setup Envelope | *Pending* |
-| **X-T30** | X-Processor 4 | `FWUP0020.DAT` (v2.01) | Type 6 | 2 (ARM32 (32-bit)) | XP5 Setup Envelope | *Pending* |
+| **X-S10** | X-Processor 4 | `FWUP0025.DAT` (v3.17) | Type 6 | 4 (ARM32 (32-bit)) | XP5 Setup Envelope | [fujifilm-x-s10-firmware-tools](https://github.com/iampaulc/fujifilm-x-s10-firmware-tools) |
+| **X-S20** | X-Processor 5 | `FWUP0031.DAT` (v3.48) | Type 6 | 4 (AArch64 (64-bit)) | XP5 Setup Envelope | [fujifilm-x-s20-firmware-tools](https://github.com/iampaulc/fujifilm-x-s20-firmware-tools) |
+| **X-T3** | X-Processor 4 | `FWUP0019.DAT` (v5.17) | Type 6 | 2 (ARM32 (32-bit)) | XP5 Setup Envelope | [fujifilm-x-t3-firmware-tools](https://github.com/iampaulc/fujifilm-x-t3-firmware-tools) |
+| **X-T30** | X-Processor 4 | `FWUP0020.DAT` (v2.01) | Type 6 | 2 (ARM32 (32-bit)) | XP5 Setup Envelope | [fujifilm-x-t30-firmware-tools](https://github.com/iampaulc/fujifilm-x-t30-firmware-tools) |
 | **X-T30 II** | X-Processor 4 | `FWUP0029.DAT` (v2.04) | Type 6 | 4 (ARM32 (32-bit)) | XP5 Setup Envelope | *Pending* |
 | **X-T30 III** | X-Processor 5 | `FWUP0037.DAT` (v1.16) | Type 8 | 7 (AArch64 (64-bit)) | ECDSA P-256 (72B) | *Pending* |
-| **X-T4** | X-Processor 4 | `FWUP0024.DAT` (v2.18) | Type 6 | 4 (ARM32 (32-bit)) | XP5 Setup Envelope | *Pending* |
+| **X-T4** | X-Processor 4 | `FWUP0024.DAT` (v2.18) | Type 6 | 4 (ARM32 (32-bit)) | XP5 Setup Envelope | [fujifilm-x-t4-firmware-tools](https://github.com/iampaulc/fujifilm-x-t4-firmware-tools) |
 | **X-T5** | X-Processor 5 | `FWUP0030.DAT` (v4.50) | Type 6 | 4 (AArch64 (64-bit)) | XP5 Setup Envelope | *Pending* |
 | **X-T50** | X-Processor 5 | `FWUP0033.DAT` (v1.50) | Type 8 | 6 (AArch64 (64-bit)) | ECDSA P-256 (72B) | *Pending* |
 | **X100V** | X-Processor 4 | `FPUPDATE.DAT` (v3.01) | Type 6 | 2 (ARM32 (32-bit)) | XP5 Setup Envelope | *Pending* |
