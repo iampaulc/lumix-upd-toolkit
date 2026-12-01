@@ -8,28 +8,13 @@ This repository gives camera owners, researchers, and tinkerers the tools to **i
 
 ---
 
-## Verified Camera Compatibility
+## Verified Camera Compatibility (27 Models)
+
+<details open>
+<summary><strong>Micro Four Thirds — M4/3 (9 models: <code>encMode=2</code> AES-128-CBC &amp; Raw 34-byte Framed)</strong></summary>
 
 | Model | SoC / CPU | Firmware Tested | Partitions | SDRAM VMA (auto) | Roundtrip SHA-256 | Companion Repo |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **DMC-TZ6 / DMC-ZS1** | Venus Engine IV (MN103S) | `TZ6__120.bin`, `TZ6__130.bin` | 10 | `0x77900000` | **100% Bit-for-Bit + Real Hardware Flash** | [lumix-tz6-firmware-tools](https://github.com/iampaulc/lumix-tz6-firmware-tools) |
-| **DMC-FZ45 / DMC-FZ40** | Venus Engine HD II (MN103S) | `FZ45_V11.bin` | 15 | `0x77880000` | **100% Bit-for-Bit** | [lumix-fz45-firmware-tools](https://github.com/iampaulc/lumix-fz45-firmware-tools) |
-| **DMC-LX3** | Venus Engine IV (MN103S) | `LX3__220.bin` | 8 | `0x77be0000` | **100% Bit-for-Bit** | [lumix-lx3-firmware-tools](https://github.com/iampaulc/lumix-lx3-firmware-tools) |
-| **DMC-LX5** | Venus Engine FHD (MN103S) | `LX5__V20.bin` | 15 | `0x77880000` | **100% Bit-for-Bit** | [lumix-lx5-firmware-tools](https://github.com/iampaulc/lumix-lx5-firmware-tools) |
-| **DMC-TZ10 / DMC-ZS7** | Venus Engine HD II (MN103S) | `TZ10_V12.bin` | 16 | `0x77880000` | **100% Bit-for-Bit** | [lumix-tz10-firmware-tools](https://github.com/iampaulc/lumix-tz10-firmware-tools) |
-| **DMC-FZ100** | Venus Engine FHD (MN103S) | `FZ100V13.bin` | 15 | `0x7b800000` | **100% Bit-for-Bit** | [lumix-fz100-firmware-tools](https://github.com/iampaulc/lumix-fz100-firmware-tools) |
-| **DMC-TZ7 / DMC-ZS3** | Venus Engine HD (MN103S) | `TZ7__130.bin` | 13 | `0x77900000` | **100% Bit-for-Bit** | [lumix-tz7-firmware-tools](https://github.com/iampaulc/lumix-tz7-firmware-tools) |
-| **DMC-TZ8 / DMC-ZS5** | Venus Engine HD II (MN103S) | `TZ8__V11.bin` | 15 | `0x77900000` | **100% Bit-for-Bit** | [lumix-tz8-firmware-tools](https://github.com/iampaulc/lumix-tz8-firmware-tools) |
-| **DMC-TZ20 / DMC-ZS10** | Venus Engine FHD (MN103S) | `TZ20_V12.bin` | 17 | `0x7b600000` | **100% Bit-for-Bit** | [lumix-tz20-firmware-tools](https://github.com/iampaulc/lumix-tz20-firmware-tools) |
-| **DMC-FT1 / DMC-TS1** | Venus Engine HD (MN103S) | `FT1__120.bin` | 13 | `0x77900000` | **100% Bit-for-Bit** | [lumix-ft1-firmware-tools](https://github.com/iampaulc/lumix-ft1-firmware-tools) |
-| **DMC-FT2 / DMC-TS2** | Venus Engine HD II (MN103S) | `FT2__V11.bin` | 15 | `0x77880000` | **100% Bit-for-Bit** | [lumix-ft2-firmware-tools](https://github.com/iampaulc/lumix-ft2-firmware-tools) |
-| **DMC-FT3 / DMC-TS3** | Venus Engine FHD (MN103S) | `FT3__V12.bin` | 17 | `0x7b700000` | **100% Bit-for-Bit** | [lumix-ft3-firmware-tools](https://github.com/iampaulc/lumix-ft3-firmware-tools) |
-| **DMC-FX40 / DMC-FX48** | Venus Engine V (MN103S) | `FX40_110.bin` | 13 | `0x77900000` | **100% Bit-for-Bit** | [lumix-fx40-firmware-tools](https://github.com/iampaulc/lumix-fx40-firmware-tools) |
-| **DMC-FX550 / DMC-FX580** | Venus Engine V (MN103S) | `FX550110.bin` | 13 | `0x77900000` | **100% Bit-for-Bit** | [lumix-fx550-firmware-tools](https://github.com/iampaulc/lumix-fx550-firmware-tools) |
-| **DMC-FS7** | Venus Engine IV (MN103S) | `FS7__110.bin` | 11 | `0x55be0000` | **100% Bit-for-Bit** | [lumix-fs7-firmware-tools](https://github.com/iampaulc/lumix-fs7-firmware-tools) |
-| **DMC-FS15** | Venus Engine IV (MN103S) | `FS15_130.bin` | 11 | `0x75be0000` | **100% Bit-for-Bit** | [lumix-fs15-firmware-tools](https://github.com/iampaulc/lumix-fs15-firmware-tools) |
-| **DMC-FS25** | Venus Engine IV (MN103S) | `FS25_110.bin` | 11 | `0x75be0000` | **100% Bit-for-Bit** | [lumix-fs25-firmware-tools](https://github.com/iampaulc/lumix-fs25-firmware-tools) |
-| **DMC-ZX3 / DMC-ZR3** | Venus Engine HD II (MN103S) | `ZX3__V11.bin` | 15 | `0x77880000` | **100% Bit-for-Bit** | [lumix-zx3-firmware-tools](https://github.com/iampaulc/lumix-zx3-firmware-tools) |
 | **DMC-GH2** *(M4/3 `encMode=2`)* | Venus Engine FHD (MN103S) | `GH2__V11.bin`, `GH2__V12.bin` | 2 | `0x40000000` | **100% Bit-for-Bit (AES-128-CBC)** | [lumix-gh2-firmware-tools](https://github.com/iampaulc/lumix-gh2-firmware-tools) |
 | **DMC-GF2** *(M4/3 `encMode=2`)* | Venus Engine FHD (MN103S) | `GF2__V11.bin` | 2 | `0x40000000` | **100% Bit-for-Bit (AES-128-CBC)** | [lumix-gf2-firmware-tools](https://github.com/iampaulc/lumix-gf2-firmware-tools) |
 | **DMC-GF3** *(M4/3 `encMode=2`)* | Venus Engine FHD (MN103S) | `GF3__V12.bin` | 2 | `0x40000000` | **100% Bit-for-Bit (AES-128-CBC)** | [lumix-gf3-firmware-tools](https://github.com/iampaulc/lumix-gf3-firmware-tools) |
@@ -39,6 +24,58 @@ This repository gives camera owners, researchers, and tinkerers the tools to **i
 | **DMC-G2** *(M4/3 Raw Plaintext)* | Venus Engine HD II (MN103S) | `G2___V11.bin` | 1 | `0x40000000` | **Plaintext (34-byte framed)** | [lumix-g2-firmware-tools](https://github.com/iampaulc/lumix-g2-firmware-tools) |
 | **DMC-GF1** *(M4/3 Raw Plaintext)* | Venus Engine HD (MN103S) | `GF1__122.bin` | 1 | `0x40000000` | **Plaintext (34-byte framed)** | [lumix-gf1-firmware-tools](https://github.com/iampaulc/lumix-gf1-firmware-tools) |
 | **DMC-GH1** *(M4/3 Raw Plaintext)* | Venus Engine HD (MN103S) | `GH1__132.bin` | 1 | `0x40000000` | **Plaintext (34-byte framed)** | [lumix-gh1-firmware-tools](https://github.com/iampaulc/lumix-gh1-firmware-tools) |
+
+</details>
+
+<details>
+<summary><strong>Travel Zoom — TZ / ZS Series (5 models: <code>encMode=1</code> MT19937)</strong></summary>
+
+| Model | SoC / CPU | Firmware Tested | Partitions | SDRAM VMA (auto) | Roundtrip SHA-256 | Companion Repo |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **DMC-TZ6 / DMC-ZS1** | Venus Engine IV (MN103S) | `TZ6__120.bin`, `TZ6__130.bin` | 10 | `0x77900000` | **100% Bit-for-Bit + Real Hardware Flash** | [lumix-tz6-firmware-tools](https://github.com/iampaulc/lumix-tz6-firmware-tools) |
+| **DMC-TZ7 / DMC-ZS3** | Venus Engine HD (MN103S) | `TZ7__130.bin` | 13 | `0x77900000` | **100% Bit-for-Bit** | [lumix-tz7-firmware-tools](https://github.com/iampaulc/lumix-tz7-firmware-tools) |
+| **DMC-TZ8 / DMC-ZS5** | Venus Engine HD II (MN103S) | `TZ8__V11.bin` | 15 | `0x77900000` | **100% Bit-for-Bit** | [lumix-tz8-firmware-tools](https://github.com/iampaulc/lumix-tz8-firmware-tools) |
+| **DMC-TZ10 / DMC-ZS7** | Venus Engine HD II (MN103S) | `TZ10_V12.bin` | 16 | `0x77880000` | **100% Bit-for-Bit** | [lumix-tz10-firmware-tools](https://github.com/iampaulc/lumix-tz10-firmware-tools) |
+| **DMC-TZ20 / DMC-ZS10** | Venus Engine FHD (MN103S) | `TZ20_V12.bin` | 17 | `0x7b600000` | **100% Bit-for-Bit** | [lumix-tz20-firmware-tools](https://github.com/iampaulc/lumix-tz20-firmware-tools) |
+
+</details>
+
+<details>
+<summary><strong>Enthusiast &amp; Bridge — LX / FZ Series (4 models: <code>encMode=1</code> MT19937)</strong></summary>
+
+| Model | SoC / CPU | Firmware Tested | Partitions | SDRAM VMA (auto) | Roundtrip SHA-256 | Companion Repo |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **DMC-LX3** | Venus Engine IV (MN103S) | `LX3__220.bin` | 8 | `0x77be0000` | **100% Bit-for-Bit** | [lumix-lx3-firmware-tools](https://github.com/iampaulc/lumix-lx3-firmware-tools) |
+| **DMC-LX5** | Venus Engine FHD (MN103S) | `LX5__V20.bin` | 15 | `0x77880000` | **100% Bit-for-Bit** | [lumix-lx5-firmware-tools](https://github.com/iampaulc/lumix-lx5-firmware-tools) |
+| **DMC-FZ45 / DMC-FZ40** | Venus Engine HD II (MN103S) | `FZ45_V11.bin` | 15 | `0x77880000` | **100% Bit-for-Bit** | [lumix-fz45-firmware-tools](https://github.com/iampaulc/lumix-fz45-firmware-tools) |
+| **DMC-FZ100** | Venus Engine FHD (MN103S) | `FZ100V13.bin` | 15 | `0x7b800000` | **100% Bit-for-Bit** | [lumix-fz100-firmware-tools](https://github.com/iampaulc/lumix-fz100-firmware-tools) |
+
+</details>
+
+<details>
+<summary><strong>Rugged — FT / TS Series (3 models: <code>encMode=1</code> MT19937)</strong></summary>
+
+| Model | SoC / CPU | Firmware Tested | Partitions | SDRAM VMA (auto) | Roundtrip SHA-256 | Companion Repo |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **DMC-FT1 / DMC-TS1** | Venus Engine HD (MN103S) | `FT1__120.bin` | 13 | `0x77900000` | **100% Bit-for-Bit** | [lumix-ft1-firmware-tools](https://github.com/iampaulc/lumix-ft1-firmware-tools) |
+| **DMC-FT2 / DMC-TS2** | Venus Engine HD II (MN103S) | `FT2__V11.bin` | 15 | `0x77880000` | **100% Bit-for-Bit** | [lumix-ft2-firmware-tools](https://github.com/iampaulc/lumix-ft2-firmware-tools) |
+| **DMC-FT3 / DMC-TS3** | Venus Engine FHD (MN103S) | `FT3__V12.bin` | 17 | `0x7b700000` | **100% Bit-for-Bit** | [lumix-ft3-firmware-tools](https://github.com/iampaulc/lumix-ft3-firmware-tools) |
+
+</details>
+
+<details>
+<summary><strong>Compact — FS / FX / ZX Series (6 models: <code>encMode=1</code> MT19937)</strong></summary>
+
+| Model | SoC / CPU | Firmware Tested | Partitions | SDRAM VMA (auto) | Roundtrip SHA-256 | Companion Repo |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **DMC-FS7** | Venus Engine IV (MN103S) | `FS7__110.bin` | 11 | `0x55be0000` | **100% Bit-for-Bit** | [lumix-fs7-firmware-tools](https://github.com/iampaulc/lumix-fs7-firmware-tools) |
+| **DMC-FS15** | Venus Engine IV (MN103S) | `FS15_130.bin` | 11 | `0x75be0000` | **100% Bit-for-Bit** | [lumix-fs15-firmware-tools](https://github.com/iampaulc/lumix-fs15-firmware-tools) |
+| **DMC-FS25** | Venus Engine IV (MN103S) | `FS25_110.bin` | 11 | `0x75be0000` | **100% Bit-for-Bit** | [lumix-fs25-firmware-tools](https://github.com/iampaulc/lumix-fs25-firmware-tools) |
+| **DMC-FX40 / DMC-FX48** | Venus Engine V (MN103S) | `FX40_110.bin` | 13 | `0x77900000` | **100% Bit-for-Bit** | [lumix-fx40-firmware-tools](https://github.com/iampaulc/lumix-fx40-firmware-tools) |
+| **DMC-FX550 / DMC-FX580** | Venus Engine V (MN103S) | `FX550110.bin` | 13 | `0x77900000` | **100% Bit-for-Bit** | [lumix-fx550-firmware-tools](https://github.com/iampaulc/lumix-fx550-firmware-tools) |
+| **DMC-ZX3 / DMC-ZR3** | Venus Engine HD II (MN103S) | `ZX3__V11.bin` | 15 | `0x77880000` | **100% Bit-for-Bit** | [lumix-zx3-firmware-tools](https://github.com/iampaulc/lumix-zx3-firmware-tools) |
+
+</details>
 
 Any other Panasonic Lumix camera using **`UPD\0`** containers with `encMode = 1` and `hashMode = 2` (2008–2012+ Venus Engine IV / V / HD / HD II era — e.g. TZ7, TZ8, TZ10, FZ38, LX3, LX5, FT1/FT2, etc.) is a prime candidate. Pull requests adding newly tested models to the table above are welcome!
 
