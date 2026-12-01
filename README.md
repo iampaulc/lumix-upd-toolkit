@@ -4,7 +4,7 @@
 
 | Verified Cameras | Decompiled C Functions | Avg. Clean Rate | Brands & Generations Supported |
 | :---: | :---: | :---: | :---: |
-| **42+** *(39 Lumix + 3 Leica + Fujifilm X/GFX)* | **380,000+** *(Ghidra 12.2)* | **99.91%** | Lumix/Leica `UPD` (`encMode=1/2/3`, Raw M4/3) · Fujifilm `.DAT` (Type 4/5/6/7/8) |
+| **87** *(39 Lumix + 3 Leica + 45 Fujifilm)* | **380,000+** *(Ghidra 12.2)* | **99.91%** | Lumix/Leica `UPD` (`encMode=1/2/3`, Raw M4/3) · Fujifilm `.DAT` (Type 4/5/6/7/8) |
 
 **Navigation:** [Lumix & Leica (42)](#verified-camera-compatibility-42-models) · [Partial `encMode=3`](#partial-support--encmode3-read-only-no-cfw) · [Fujifilm `.DAT`](#fujifilm-dat-compatibility-cfw-vs-read-only) · [Modular Architecture](#modular-architecture) · [Quick Start](#quick-start) · [Crypto Specs](#how-panasonic-upd-mode-2-works)
 
@@ -141,6 +141,69 @@ Fujifilm `.DAT` updates use whole-file/payload bit inversion (`XOR 0xFF`), **Met
 | **X-Processor 4** | **Type 6** *(no XP5 envelope)* | X-T3, X-T30, X-Pro3, X-T4, X100V, X-S10, X-E4, X-T30 II, GFX 100, GFX 100S | **CFW FULL** | `info`, `decrypt`, `unpack`, Ghidra ARM/AArch64 RE, `recompress` + 5x `~sum` `verify`/`reseal` |
 | **X-Processor 5 (Setup Envelope)** | **Type 6 XP5** (`0x274`) | Transitional XP5 updates | **READ-ONLY** | `info`, `decrypt`, `unpack`, Ghidra RE — signed setup envelope blocks CFW |
 | **X-Processor 5 / GFX Recent** | **Type 7 / 8** (`0x2bc`) | X-H2S, X-H2, X-T5, X-S20, X100VI, X-T50, X-M5, X-E5, X-T30 III, GFX100 II, GFX100RF | **READ-ONLY** | `info`, `decrypt`, `unpack` (64-bit AArch64 streams), Ghidra RE — **ECDSA P-256 DER** trailer (70–72 bytes) blocks CFW |
+
+---
+
+<details open>
+<summary><strong>Fujifilm CFW-FULL (26 verified models — Type 4 / 5 / 6)</strong></summary>
+
+| Model | Processor | Firmware Tested | Type | Streams | Verification | Companion Repo |
+| :--- | :--- | :--- | :---: | :--- | :--- | :--- |
+| **GFX 50R** | GFX/Other | `GXUP0002.DAT` (v3.17) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+| **GFX 50S** | GFX/Other | `GXUP0001.DAT` (v4.82) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+| **X-A1** | other | `FWUP0003.DAT` (v1.80) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+| **X-A2** | other | `FWUP0006.DAT` (v1.48) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+| **X-E1** | EXR Processor Pro | `FWUP0001.DAT` (v2.113) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+| **X-E2** | EXR Processor II | `FWUP0004.DAT` (v4.17) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+| **X-E2S** | EXR Processor II | `FWUP0009.DAT` (v1.17) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+| **X-E3** | X-Processor Pro | `FWUP0014.DAT` (v1.50) | Type 5 | 4 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+| **X-M1** | EXR Processor II | `FWUP0002.DAT` (v1.80) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+| **X-Pro1** | EXR Processor Pro | `FPUPDATE.DAT` (v3.130) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+| **X-Pro2** | X-Processor Pro | `FWUP0008.DAT` (v5.17) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+| **X-S1** | EXR Processor | `FPUPDATE.DAT` (v1.02) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+| **X-T1** | EXR Processor II | `FWUP0005.DAT` (v5.82) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+| **X-T10** | EXR Processor II | `FWUP0007.DAT` (v1.49) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+| **X-T2** | X-Processor Pro | `FWUP0010.DAT` (v4.65) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+| **X-T20** | X-Processor Pro | `FWUP0013.DAT` (v2.17) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+| **X10** | EXR Processor | `FPUPDATE.DAT` (v2.01) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+| **X100F** | X-Processor Pro | `FPUPDATE.DAT` (v2.18) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+| **X100S** | EXR Processor II | `FPUPDATE.DAT` (v1.33) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+| **X100T** | EXR Processor II | `FPUPDATE.DAT` (v1.17) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+| **X20** | EXR Processor II | `FPUPDATE.DAT` (v1.03) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+| **X30** | EXR Processor II | `FPUPDATE.DAT` (v1.03) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+| **X70** | EXR Processor II | `FPUPDATE.DAT` (v1.16) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+| **XF1** | other | `FPUPDATE.DAT` (v1.01) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+| **XQ1** | EXR Processor II | `FPUPDATE.DAT` (v1.33) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+| **XQ2** | EXR Processor II | `FPUPDATE.DAT` (v1.01) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+
+</details>
+
+<details>
+<summary><strong>Fujifilm READ-ONLY (19 verified models — Type 6 XP5 / Type 7 / Type 8 ECDSA P-256)</strong></summary>
+
+| Model | Processor | Firmware Tested | Type | Streams | Signing / Protection | Companion Repo |
+| :--- | :--- | :--- | :---: | :--- | :--- | :--- |
+| **GFX100RF** | GFX/Other | `GXUP0008.DAT` (v1.20) | Type 8 | 6 (AArch64 (64-bit)) | ECDSA P-256 (72B) | *Pending* |
+| **GFX100S** | GFX/Other | `GXUP0004.DAT` (v2.19) | Type 6 | 4 (ARM32 (32-bit)) | XP5 Setup Envelope | *Pending* |
+| **X-E4** | X-Processor 4 | `FWUP0026.DAT` (v2.01) | Type 6 | 4 (ARM32 (32-bit)) | XP5 Setup Envelope | *Pending* |
+| **X-E5** | X-Processor 5 | `FWUP0036.DAT` (v1.18) | Type 8 | 7 (AArch64 (64-bit)) | ECDSA P-256 (72B) | *Pending* |
+| **X-H2** | X-Processor 5 | `FWUP0028.DAT` (v5.51) | Type 6 | 4 (AArch64 (64-bit)) | XP5 Setup Envelope | *Pending* |
+| **X-H2S** | X-Processor 5 | `FWUP0027.DAT` (v7.49) | Type 6 | 4 (AArch64 (64-bit)) | XP5 Setup Envelope | *Pending* |
+| **X-M5** | X-Processor 5 | `FWUP0034.DAT` (v1.48) | Type 8 | 7 (AArch64 (64-bit)) | ECDSA P-256 (72B) | *Pending* |
+| **X-Pro3** | X-Processor 4 | `FWUP0021.DAT` (v2.00) | Type 6 | 2 (ARM32 (32-bit)) | XP5 Setup Envelope | *Pending* |
+| **X-S10** | X-Processor 4 | `FWUP0025.DAT` (v3.17) | Type 6 | 4 (ARM32 (32-bit)) | XP5 Setup Envelope | *Pending* |
+| **X-S20** | X-Processor 5 | `FWUP0031.DAT` (v3.48) | Type 6 | 4 (AArch64 (64-bit)) | XP5 Setup Envelope | *Pending* |
+| **X-T3** | X-Processor 4 | `FWUP0019.DAT` (v5.17) | Type 6 | 2 (ARM32 (32-bit)) | XP5 Setup Envelope | *Pending* |
+| **X-T30** | X-Processor 4 | `FWUP0020.DAT` (v2.01) | Type 6 | 2 (ARM32 (32-bit)) | XP5 Setup Envelope | *Pending* |
+| **X-T30 II** | X-Processor 4 | `FWUP0029.DAT` (v2.04) | Type 6 | 4 (ARM32 (32-bit)) | XP5 Setup Envelope | *Pending* |
+| **X-T30 III** | X-Processor 5 | `FWUP0037.DAT` (v1.16) | Type 8 | 7 (AArch64 (64-bit)) | ECDSA P-256 (72B) | *Pending* |
+| **X-T4** | X-Processor 4 | `FWUP0024.DAT` (v2.18) | Type 6 | 4 (ARM32 (32-bit)) | XP5 Setup Envelope | *Pending* |
+| **X-T5** | X-Processor 5 | `FWUP0030.DAT` (v4.50) | Type 6 | 4 (AArch64 (64-bit)) | XP5 Setup Envelope | *Pending* |
+| **X-T50** | X-Processor 5 | `FWUP0033.DAT` (v1.50) | Type 8 | 6 (AArch64 (64-bit)) | ECDSA P-256 (72B) | *Pending* |
+| **X100V** | X-Processor 4 | `FPUPDATE.DAT` (v3.01) | Type 6 | 2 (ARM32 (32-bit)) | XP5 Setup Envelope | *Pending* |
+| **X100VI** | X-Processor 5 | `FPUPDATE.DAT` (v1.49) | Type 8 | 6 (AArch64 (64-bit)) | ECDSA P-256 (72B) | *Pending* |
+
+</details>
 
 ---
 
