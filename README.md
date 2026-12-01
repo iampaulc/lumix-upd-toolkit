@@ -46,7 +46,7 @@ Any other Panasonic Lumix camera using **`UPD\0`** containers with `encMode = 1`
 
 > [!WARNING]
 > **Partial progress only — Custom Firmware (CFW) / flashing is NOT possible on `encMode = 3` models.**
-> `lumix_fw_tool.mjs` (`info` and `unpack`) can now verify the outer CRC-32 and parse/extract the unencrypted `encMode = 3` container header (`"panasonic"` @ `0x200`, 64-byte ECDSA P-256 signature @ `0x220`, inner `UPD\0` @ `0x2A0`, and 92-byte partition table @ `0x2EC`).
+> `lumix_fw_tool.mjs` (`info` and `unpack`) verifies the outer CRC-32 and parses/extracts the unencrypted `encMode = 3` container header (`"panasonic"` @ `0x200`, 64-byte ECDSA P-256 signature @ `0x220`, inner `UPD\0` @ `0x2A0`, and 92-byte partition entries @ `0x2EC` containing each partition's plaintext `SHA-256` and 16-byte `IV`).
 > However, all code partitions (`flg = 3`, e.g. `boot`, `loader1..3`, `program`, `postboot1..5`, `osdover`, `osddata`) remain **individually encrypted** and the container is protected by an **ECDSA P-256 digital signature**, so modifying, repacking, or flashing custom firmware is **not supported**.
 
 | Model | Firmware Tested | Format | Partitions | Support Level |
@@ -54,6 +54,13 @@ Any other Panasonic Lumix camera using **`UPD\0`** containers with `encMode = 1`
 | **DMC-LF1** | `LF1__V12.bin` | `encMode=3 / hashMode=3` | 24 (8 plain/sparse, 16 encrypted) | **Partial (Read-only `info`/`unpack` — NO CFW)** |
 | **DMC-ZS60 / DMC-TZ80 / TZ81 / TZ82** | `ZS60_V12.bin` | `encMode=3 / hashMode=3` | 22 (4 plain/sparse, 18 encrypted) | **Partial (Read-only `info`/`unpack` — NO CFW)** |
 | **DMC-SZ9** | `SZ9__V13.bin` | `encMode=3 / hashMode=3` | 26 (5 plain/sparse, 21 encrypted) | **Partial (Read-only `info`/`unpack` — NO CFW)** |
+
+*(Other 2013+ Lumix models in the same `encMode = 3` generation — such as **GM1, GM5, GX7, GH3, GH4, LX100, TZ60/ZS40, TZ70/ZS50**, etc. — are expected to share this container layout.)*
+
+#### Help Unlock `encMode = 3` (Hardware / Bootloader Dump Needed)
+Unlike `encMode = 1` and `encMode = 2`, the `.bin` update files alone do not expose the per-partition decryption keys, and the ECDSA P-256 signature blocks unauthenticated flashes. If you own an `encMode = 3` camera (or a donor/parts board) and have experience with hardware dumping:
+- **What helps**: a raw **SPI NOR flash / NAND / bootloader dump** (e.g. via an SOIC-8 clip + **CH341A** / Raspberry Pi SPI programmer, or UART/JTAG service pads) from a 2013+ Lumix body.
+- **How to contribute**: **do not upload copyrighted dumps directly in public PRs** — open a GitHub Issue describing the model and hardware setup so we can coordinate reverse-engineering the bootloader key schedule.
 
 ---
 
