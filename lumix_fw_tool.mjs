@@ -19,7 +19,7 @@
  *   node lumix_fw_tool.mjs info     <firmware.bin>
  *   node lumix_fw_tool.mjs decrypt  <firmware.bin> [out_decrypted.bin] [--key <32-hex>]
  *   node lumix_fw_tool.mjs encrypt  <decrypted.bin> [out_encrypted.bin] [--version X.YY] [--rev <num|0xHex>] [--key <32-hex>]
- *   node lumix_fw_tool.mjs unpack   <decrypted.bin> [out_dir]
+ *   node lumix_fw_tool.mjs unpack   <decrypted.bin> [out_dir] [--key <32-hex>]
  *   node lumix_fw_tool.mjs repack   <base_decrypted.bin> <partitions_dir> [out_decrypted.bin]
  *   node lumix_fw_tool.mjs wrap-elf <01_program.bin> [out.elf] [auto|0x77900000]
  *   node lumix_fw_tool.mjs scan     <decrypted.bin>
@@ -50,6 +50,136 @@ function resolveEnc2Key(modelId, explicitKeyHex) {
     throw new Error(`No built-in encMode=2 AES-128 key for model "${modelId}". Supply --key <32-hex>.`);
   }
   return Buffer.from(keyHex, 'hex');
+}
+
+// Reduced-round AES-128-CBC (5 rounds) for encMode=3 partition decryption (user-supplied --key)
+const AES_SBOX = Uint8Array.from([
+  0x63,0x7c,0x77,0x7b,0xf2,0x6b,0x6f,0xc5,0x30,0x01,0x67,0x2b,0xfe,0xd7,0xab,0x76,
+  0xca,0x82,0xc9,0x7d,0xfa,0x59,0x47,0xf0,0xad,0xd4,0xa2,0xaf,0x9c,0xa4,0x72,0xc0,
+  0xb7,0xfd,0x93,0x26,0x36,0x3f,0xf7,0xcc,0x34,0xa5,0xe5,0xf1,0x71,0xd8,0x31,0x15,
+  0x04,0xc7,0x23,0xc3,0x18,0x96,0x05,0x9a,0x07,0x12,0x80,0xe2,0xeb,0x27,0xb2,0x75,
+  0x09,0x83,0x2c,0x1a,0x1b,0x6e,0x5a,0xa0,0x52,0x3b,0xd6,0xb3,0x29,0xe3,0x2f,0x84,
+  0x53,0xd1,0x00,0xed,0x20,0xfc,0xb1,0x5b,0x6a,0xcb,0xbe,0x39,0x4a,0x4c,0x58,0xcf,
+  0xd0,0xef,0xaa,0xfb,0x43,0x4d,0x33,0x85,0x45,0xf9,0x02,0x7f,0x50,0x3c,0x9f,0xa8,
+  0x51,0xa3,0x40,0x8f,0x92,0x9d,0x38,0xf5,0xbc,0xb6,0xda,0x21,0x10,0xff,0xf3,0xd2,
+  0xcd,0x0c,0x13,0xec,0x5f,0x97,0x44,0x17,0xc4,0xa7,0x7e,0x3d,0x64,0x5d,0x19,0x73,
+  0x60,0x81,0x4f,0xdc,0x22,0x2a,0x90,0x88,0x46,0xee,0xb8,0x14,0xde,0x5e,0x0b,0xdb,
+  0xe0,0x32,0x3a,0x0a,0x49,0x06,0x24,0x5c,0xc2,0xd3,0xac,0x62,0x91,0x95,0xe4,0x79,
+  0xe7,0xc8,0x37,0x6d,0x8d,0xd5,0x4e,0xa9,0x6c,0x56,0xf4,0xea,0x65,0x7a,0xae,0x08,
+  0xba,0x78,0x25,0x2e,0x1c,0xa6,0xb4,0xc6,0xe8,0xdd,0x74,0x1f,0x4b,0xbd,0x8b,0x8a,
+  0x70,0x3e,0xb5,0x66,0x48,0x03,0xf6,0x0e,0x61,0x35,0x57,0xb9,0x86,0xc1,0x1d,0x9e,
+  0xe1,0xf8,0x98,0x11,0x69,0xd9,0x8e,0x94,0x9b,0x1e,0x87,0xe9,0xce,0x55,0x28,0xdf,
+  0x8c,0xa1,0x89,0x0d,0xbf,0xe6,0x42,0x68,0x41,0x99,0x2d,0x0f,0xb0,0x54,0xbb,0x16,
+]);
+
+const AES_INV_SBOX = new Uint8Array(256);
+for (let i = 0; i < 256; i++) AES_INV_SBOX[AES_SBOX[i]] = i;
+
+const AES_RCON = Uint8Array.from([0x00, 0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x1b, 0x36]);
+
+function buildGfMulTable(factor) {
+  const tbl = new Uint8Array(256);
+  for (let i = 0; i < 256; i++) {
+    let a = i, b = factor, p = 0;
+    for (let k = 0; k < 8; k++) {
+      if (b & 1) p ^= a;
+      a = ((a << 1) ^ ((a & 0x80) ? 0x1b : 0)) & 0xff;
+      b >>= 1;
+    }
+    tbl[i] = p;
+  }
+  return tbl;
+}
+
+const GF9  = buildGfMulTable(9);
+const GF11 = buildGfMulTable(11);
+const GF13 = buildGfMulTable(13);
+const GF14 = buildGfMulTable(14);
+
+function aesExpandKey(keyBuf, rounds) {
+  const rk = new Uint8Array((rounds + 1) * 16);
+  rk.set(keyBuf.subarray(0, 16), 0);
+  for (let r = 1; r <= rounds; r++) {
+    const prev = (r - 1) * 16;
+    const cur = r * 16;
+    rk[cur + 0] = rk[prev + 0] ^ AES_SBOX[rk[prev + 13]] ^ AES_RCON[r];
+    rk[cur + 1] = rk[prev + 1] ^ AES_SBOX[rk[prev + 14]];
+    rk[cur + 2] = rk[prev + 2] ^ AES_SBOX[rk[prev + 15]];
+    rk[cur + 3] = rk[prev + 3] ^ AES_SBOX[rk[prev + 12]];
+    for (let i = 4; i < 16; i++) {
+      rk[cur + i] = rk[prev + i] ^ rk[cur + i - 4];
+    }
+  }
+  return rk;
+}
+
+function aes128CbcDecryptReduced(ciphertext, keyBuf, ivBuf, rounds = 5) {
+  if (ciphertext.length % 16 !== 0) {
+    throw new Error(`encMode=3 ciphertext length (${ciphertext.length}) is not a multiple of 16.`);
+  }
+  const rk = aesExpandKey(keyBuf, rounds);
+  const out = Buffer.allocUnsafe(ciphertext.length);
+  let p0 = ivBuf[0],  p1 = ivBuf[1],  p2 = ivBuf[2],  p3 = ivBuf[3];
+  let p4 = ivBuf[4],  p5 = ivBuf[5],  p6 = ivBuf[6],  p7 = ivBuf[7];
+  let p8 = ivBuf[8],  p9 = ivBuf[9],  p10 = ivBuf[10], p11 = ivBuf[11];
+  let p12 = ivBuf[12], p13 = ivBuf[13], p14 = ivBuf[14], p15 = ivBuf[15];
+  const rLast = rounds * 16;
+
+  for (let off = 0; off < ciphertext.length; off += 16) {
+    const c0 = ciphertext[off + 0],  c1 = ciphertext[off + 1],  c2 = ciphertext[off + 2],  c3 = ciphertext[off + 3];
+    const c4 = ciphertext[off + 4],  c5 = ciphertext[off + 5],  c6 = ciphertext[off + 6],  c7 = ciphertext[off + 7];
+    const c8 = ciphertext[off + 8],  c9 = ciphertext[off + 9],  c10 = ciphertext[off + 10], c11 = ciphertext[off + 11];
+    const c12 = ciphertext[off + 12], c13 = ciphertext[off + 13], c14 = ciphertext[off + 14], c15 = ciphertext[off + 15];
+
+    let s0 = c0 ^ rk[rLast + 0],   s1 = c1 ^ rk[rLast + 1],   s2 = c2 ^ rk[rLast + 2],   s3 = c3 ^ rk[rLast + 3];
+    let s4 = c4 ^ rk[rLast + 4],   s5 = c5 ^ rk[rLast + 5],   s6 = c6 ^ rk[rLast + 6],   s7 = c7 ^ rk[rLast + 7];
+    let s8 = c8 ^ rk[rLast + 8],   s9 = c9 ^ rk[rLast + 9],   s10 = c10 ^ rk[rLast + 10], s11 = c11 ^ rk[rLast + 11];
+    let s12 = c12 ^ rk[rLast + 12], s13 = c13 ^ rk[rLast + 13], s14 = c14 ^ rk[rLast + 14], s15 = c15 ^ rk[rLast + 15];
+
+    for (let r = rounds - 1; r >= 0; r--) {
+      const k = r * 16;
+      const t0  = AES_INV_SBOX[s0]  ^ rk[k + 0],  t1  = AES_INV_SBOX[s13] ^ rk[k + 1],  t2  = AES_INV_SBOX[s10] ^ rk[k + 2],  t3  = AES_INV_SBOX[s7]  ^ rk[k + 3];
+      const t4  = AES_INV_SBOX[s4]  ^ rk[k + 4],  t5  = AES_INV_SBOX[s1]  ^ rk[k + 5],  t6  = AES_INV_SBOX[s14] ^ rk[k + 6],  t7  = AES_INV_SBOX[s11] ^ rk[k + 7];
+      const t8  = AES_INV_SBOX[s8]  ^ rk[k + 8],  t9  = AES_INV_SBOX[s5]  ^ rk[k + 9],  t10 = AES_INV_SBOX[s2]  ^ rk[k + 10], t11 = AES_INV_SBOX[s15] ^ rk[k + 11];
+      const t12 = AES_INV_SBOX[s12] ^ rk[k + 12], t13 = AES_INV_SBOX[s9]  ^ rk[k + 13], t14 = AES_INV_SBOX[s6]  ^ rk[k + 14], t15 = AES_INV_SBOX[s3]  ^ rk[k + 15];
+
+      if (r > 0) {
+        s0  = GF14[t0]  ^ GF11[t1]  ^ GF13[t2]  ^ GF9[t3];
+        s1  = GF9[t0]   ^ GF14[t1]  ^ GF11[t2]  ^ GF13[t3];
+        s2  = GF13[t0]  ^ GF9[t1]   ^ GF14[t2]  ^ GF11[t3];
+        s3  = GF11[t0]  ^ GF13[t1]  ^ GF9[t2]   ^ GF14[t3];
+
+        s4  = GF14[t4]  ^ GF11[t5]  ^ GF13[t6]  ^ GF9[t7];
+        s5  = GF9[t4]   ^ GF14[t5]  ^ GF11[t6]  ^ GF13[t7];
+        s6  = GF13[t4]  ^ GF9[t5]   ^ GF14[t6]  ^ GF11[t7];
+        s7  = GF11[t4]  ^ GF13[t5]  ^ GF9[t6]   ^ GF14[t7];
+
+        s8  = GF14[t8]  ^ GF11[t9]  ^ GF13[t10] ^ GF9[t11];
+        s9  = GF9[t8]   ^ GF14[t9]  ^ GF11[t10] ^ GF13[t11];
+        s10 = GF13[t8]  ^ GF9[t9]   ^ GF14[t10] ^ GF11[t11];
+        s11 = GF11[t8]  ^ GF13[t9]  ^ GF9[t10]  ^ GF14[t11];
+
+        s12 = GF14[t12] ^ GF11[t13] ^ GF13[t14] ^ GF9[t15];
+        s13 = GF9[t12]  ^ GF14[t13] ^ GF11[t14] ^ GF13[t15];
+        s14 = GF13[t12] ^ GF9[t13]  ^ GF14[t14] ^ GF11[t15];
+        s15 = GF11[t12] ^ GF13[t13] ^ GF9[t14]  ^ GF14[t15];
+      } else {
+        s0 = t0; s1 = t1; s2 = t2; s3 = t3;
+        s4 = t4; s5 = t5; s6 = t6; s7 = t7;
+        s8 = t8; s9 = t9; s10 = t10; s11 = t11;
+        s12 = t12; s13 = t13; s14 = t14; s15 = t15;
+      }
+    }
+
+    out[off + 0] = s0 ^ p0;   out[off + 1] = s1 ^ p1;   out[off + 2] = s2 ^ p2;   out[off + 3] = s3 ^ p3;
+    out[off + 4] = s4 ^ p4;   out[off + 5] = s5 ^ p5;   out[off + 6] = s6 ^ p6;   out[off + 7] = s7 ^ p7;
+    out[off + 8] = s8 ^ p8;   out[off + 9] = s9 ^ p9;   out[off + 10] = s10 ^ p10; out[off + 11] = s11 ^ p11;
+    out[off + 12] = s12 ^ p12; out[off + 13] = s13 ^ p13; out[off + 14] = s14 ^ p14; out[off + 15] = s15 ^ p15;
+
+    p0 = c0; p1 = c1; p2 = c2; p3 = c3; p4 = c4; p5 = c5; p6 = c6; p7 = c7;
+    p8 = c8; p9 = c9; p10 = c10; p11 = c11; p12 = c12; p13 = c13; p14 = c14; p15 = c15;
+  }
+  return out;
 }
 
 function temper(y) {
@@ -177,9 +307,10 @@ function parsePartitions(plain) {
       const size = plain.readUInt32LE(base + 16);
       const flashAddr = plain.readUInt32LE(base + 20);
       const flags = plain.readUInt32LE(base + 24);
-      const digestHex = plain.subarray(base + 28, base + 76).toString('hex');
+      const digestHex = plain.subarray(base + 28, base + 60).toString('hex');
+      const ivHex = plain.subarray(base + 60, base + 76).toString('hex');
       const fileOff = info.payloadOffset + relOff;
-      parts.push({ index: i, name, relOff, fileOff, size, flashAddr, flags, digestHex, enc3: true });
+      parts.push({ index: i, name, relOff, fileOff, size, flashAddr, flags, digestHex, ivHex, enc3: true });
     }
     return parts;
   }
@@ -257,6 +388,9 @@ function cmdInfo(filePath) {
 function cmdDecrypt(inPath, outPath, keyHex) {
   const enc = fs.readFileSync(inPath);
   const info = parseUpdHeader(enc);
+  if (isEnc3Container(enc, info)) {
+    throw new Error('encMode=3 containers encrypt partitions individually. Use: unpack <firmware.bin> [out_dir] --key <32-hex>');
+  }
   const out = Buffer.from(enc);
 
   if (info.encMode === 2) {
@@ -382,18 +516,43 @@ function cmdEncrypt(inPlainPath, outEncPath, newVerStr, newRevStr, keyHex) {
   console.log(`SHA-256 (final)         : ${sha256}`);
 }
 
-function cmdUnpack(inPlainPath, outDir) {
+function cmdUnpack(inPlainPath, outDir, explicitKeyHex = null) {
   const plain = fs.readFileSync(inPlainPath);
   const parts = parsePartitions(plain);
   const isEnc3 = parts.length > 0 && parts[0].enc3 === true;
+  let enc3Key = null;
+  if (isEnc3 && explicitKeyHex) {
+    const clean = explicitKeyHex.replace(/^0x/i, '').trim();
+    if (!/^[0-9a-fA-F]{32}$/.test(clean)) {
+      throw new Error('encMode=3 --key must be a 16-byte (32-hex-char) AES-128 key.');
+    }
+    enc3Key = Buffer.from(clean, 'hex');
+  }
+
   fs.mkdirSync(outDir, { recursive: true });
   const manifest = [];
+  let decOk = 0;
+  let decFail = 0;
 
   for (const p of parts) {
     const outFile = `${String(p.index).padStart(2, '0')}_${p.name}.bin`;
+    let decrypted = false;
+    let sha256Verified = null;
+
     if (p.size > 0) {
-      fs.writeFileSync(path.join(outDir, outFile), plain.subarray(p.fileOff, p.fileOff + p.size));
+      let data = plain.subarray(p.fileOff, p.fileOff + p.size);
+      if (isEnc3 && p.flags === 3 && enc3Key) {
+        const iv = Buffer.from(p.ivHex, 'hex');
+        data = aes128CbcDecryptReduced(data, enc3Key, iv, 5);
+        const actualSha = crypto.createHash('sha256').update(data).digest('hex');
+        sha256Verified = actualSha === p.digestHex;
+        decrypted = true;
+        if (sha256Verified) decOk++;
+        else decFail++;
+      }
+      fs.writeFileSync(path.join(outDir, outFile), data);
     }
+
     const entry = {
       index: p.index,
       name: p.name,
@@ -404,17 +563,35 @@ function cmdUnpack(inPlainPath, outDir) {
     };
     if (isEnc3) {
       entry.flags = p.flags;
-      entry.encrypted = p.flags === 3;
+      entry.encrypted = p.flags === 3 && !decrypted;
       entry.digestHex = p.digestHex;
+      entry.ivHex = p.ivHex;
+      if (decrypted) {
+        entry.decrypted = true;
+        entry.sha256Verified = sha256Verified;
+      }
     }
     manifest.push(entry);
-    const extra = isEnc3 ? `  flg=${p.flags} (${p.flags === 3 ? 'ENCRYPTED' : 'PLAIN/SPARSE'})` : '';
+
+    let extra = '';
+    if (isEnc3) {
+      if (decrypted) {
+        extra = `  flg=${p.flags} (DECRYPTED SHA-256 ${sha256Verified ? 'MATCH' : 'FAIL'})`;
+      } else {
+        extra = `  flg=${p.flags} (${p.flags === 3 ? 'ENCRYPTED' : 'PLAIN/SPARSE'})`;
+      }
+    }
     console.log(`  [${String(p.index).padStart(2, '0')}] ${p.name.padEnd(11)} offset=0x${p.fileOff.toString(16).padStart(7, '0')}  size=0x${p.size.toString(16).padStart(7, '0')}  flash=0x${p.flashAddr.toString(16).padStart(8, '0')}${extra}`);
   }
   fs.writeFileSync(path.join(outDir, 'partitions.json'), JSON.stringify(manifest, null, 2));
   console.log(`${parts.length} partitions extracted to: ${path.resolve(outDir)}`);
   if (isEnc3) {
-    console.log('NOTE (encMode=3 PARTIAL SUPPORT): Only the container & partition table are unencrypted. Partitions with flg=3 remain individually encrypted and the image is ECDSA P-256 signed (no CFW/flashing possible).');
+    if (enc3Key) {
+      console.log(`encMode=3 AES-128-CBC (5-round): ${decOk}/${decOk + decFail} encrypted partitions decrypted & SHA-256 verified (read-only — ECDSA P-256 still blocks CFW/flashing).`);
+      if (decFail > 0) process.exit(2);
+    } else {
+      console.log('NOTE (encMode=3 PARTIAL SUPPORT): Only the container & partition table are unencrypted. Pass --key <32-hex> to decrypt flg=3 partitions (5-round AES-128-CBC); ECDSA P-256 still blocks CFW/flashing.');
+    }
   }
 }
 
@@ -534,8 +711,17 @@ function cmdScan(inPlainPath) {
   }
 }
 
-const [, , cmd, a1, a2, a3] = process.argv;
-const keyHex = getFlag('--key') || DEFAULT_KEY_HEX;
+const posArgs = [];
+for (let i = 2; i < process.argv.length; i++) {
+  if (['--key', '--version', '--rev'].includes(process.argv[i])) {
+    i++;
+    continue;
+  }
+  posArgs.push(process.argv[i]);
+}
+const [cmd, a1, a2, a3] = posArgs;
+const explicitKeyHex = getFlag('--key');
+const keyHex = explicitKeyHex || DEFAULT_KEY_HEX;
 
 if (!cmd || cmd === '--help' || cmd === '-h') {
   console.log('Usage: node lumix_fw_tool.mjs <info|decrypt|encrypt|unpack|repack|wrap-elf|scan> [args...] [--version X.YY] [--rev <num|0xHex>] [--key <32-hex>]');
@@ -545,7 +731,7 @@ if (!cmd || cmd === '--help' || cmd === '-h') {
 if (cmd === 'info') cmdInfo(a1);
 else if (cmd === 'decrypt') cmdDecrypt(a1, a2 || a1.replace(/\.bin$/i, '_DECRYPTED.bin'), keyHex);
 else if (cmd === 'encrypt') cmdEncrypt(a1, a2 || a1.replace(/_DECRYPTED\.bin$/i, '_CUSTOM.bin'), getFlag('--version'), getFlag('--rev'), keyHex);
-else if (cmd === 'unpack') cmdUnpack(a1, a2 || 'decrypted_partitions');
+else if (cmd === 'unpack') cmdUnpack(a1, a2 || 'decrypted_partitions', explicitKeyHex);
 else if (cmd === 'repack') cmdRepack(a1, a2 || 'decrypted_partitions', a3 || a1.replace(/\.bin$/i, '_REPACKED.bin'));
 else if (cmd === 'wrap-elf') cmdWrapElf(a1, a2 || a1.replace(/\.bin$/i, '.elf'), a3 || 'auto');
 else if (cmd === 'scan') cmdScan(a1);

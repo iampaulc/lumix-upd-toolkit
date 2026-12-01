@@ -111,12 +111,21 @@ Any other 2008–2012 Panasonic Lumix or rebadged Leica camera using **`UPD\0`**
 ### Partial Support — `encMode=3` (Read-Only, NO CFW)
 
 <details>
-<summary><strong>Newer <code>encMode=3 / hashMode=3</code> Models (3 tested, 15+ confirmed — container &amp; partition table only, no CFW)</strong></summary>
+<summary><strong>Newer <code>encMode=3 / hashMode=3</code> Models (4 tested, 15+ confirmed — read-only container &amp; user-key decryption, no CFW)</strong></summary>
 
-`lumix_fw_tool.mjs` (`info` and `unpack`) verifies the outer CRC-32 (`@0x040`) and parses the unencrypted container header (`"panasonic"` @ `0x200`, 64-byte **ECDSA P-256** signature @ `0x220`, inner `UPD\0` @ `0x2A0`, and 92-byte partition entries @ `0x2EC` containing each partition's plaintext `SHA-256` and 16-byte `IV`). However, all code partitions (`flg=3`) remain individually encrypted and the ECDSA P-256 signature blocks custom flashing.
+`lumix_fw_tool.mjs` (`info` and `unpack`) verifies the outer CRC-32 (`@0x040`) and parses the unencrypted container header (`"panasonic"` @ `0x200`, 64-byte **ECDSA P-256** signature @ `0x220`, inner `UPD\0` @ `0x2A0`, and 92-byte partition entries @ `0x2EC` containing each partition's 32-byte plaintext `SHA-256` and 16-byte `IV`).
+
+If you have recovered your own camera's 16-byte resident AES key (e.g., read-only from RAM via vendor USB service mode — see [flickering-star/lumix-firmware-research](https://github.com/flickering-star/lumix-firmware-research) and [gavenomix/lumix-gx8-usb-service](https://github.com/gavenomix/lumix-gx8-usb-service)), pass `--key <32-hex>` to `unpack` to decrypt every `flg=3` partition using **5-round AES-128-CBC** (per-entry 16-byte IV) and verify each plaintext `SHA-256` digest offline:
+
+```bash
+node lumix_fw_tool.mjs unpack GX80_V13.bin ./decrypted_v13 --key <32-hex-key>
+```
+
+No proprietary keys are bundled in this repository, and the ECDSA P-256 signature still blocks custom flashing (read-only analysis only).
 
 | Model | Firmware Tested | Partitions | Support Level |
 | :--- | :--- | :--- | :--- |
+| **DMC-GX80 / DMC-GX85 / DMC-GX7MK2** *(ARMv7)* | `GX80_V13.bin` | 25 (4 plain/sparse, 21 encrypted) | **Read-only (`info`/`unpack`, 21/21 SHA-256 verified with `--key` — NO CFW)** |
 | **DMC-LF1** | `LF1__V12.bin` | 24 (8 plain/sparse, 16 encrypted) | **Partial (Read-only `info`/`unpack` — NO CFW)** |
 | **DMC-ZS60 / DMC-TZ80 / TZ81 / TZ82** | `ZS60_V12.bin` | 22 (4 plain/sparse, 18 encrypted) | **Partial (Read-only `info`/`unpack` — NO CFW)** |
 | **DMC-SZ9** | `SZ9__V13.bin` | 26 (5 plain/sparse, 21 encrypted) | **Partial (Read-only `info`/`unpack` — NO CFW)** |
