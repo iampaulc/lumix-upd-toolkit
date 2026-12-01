@@ -12,6 +12,21 @@
 
 > **No proprietary firmware binaries are hosted in this repository.** Bring your own official `.bin` or `.DAT` update file downloaded from the manufacturer's support site.
 
+<details>
+<summary><strong>Glossary &amp; Support Levels (What do <code>CFW-FULL</code>, <code>Read-Only</code>, <code>encMode</code>, <code>VMA</code> mean?)</strong></summary>
+
+| Term | Meaning |
+| :--- | :--- |
+| **CFW-FULL** | **Custom Firmware — Full Support.** You can unpack, decrypt, modify, re-encrypt/repack, and **flash** a modified firmware onto the camera (no blocking cryptographic signature). |
+| **Read-Only (NO CFW)** | **Research &amp; Decompilation Only.** You can inspect, unpack, and decompile the firmware in Ghidra, but **cannot flash** modified builds because the camera's bootloader enforces a cryptographic signature (**ECDSA P-256** or **XP5 Setup Envelope**) whose private key is held only by the manufacturer. |
+| **Plaintext `LENGTH=`** | Unencrypted multi-section Fujifilm `.DAT` container (entry-level Bayer bodies) with ASCII `LENGTH=` / `CHECKSUM=` headers and 32-bit byte-sum verification. |
+| **`UPD` (`encMode=1/2/3`)** | Panasonic/Leica update container format. `encMode=1` = MT19937 XOR stream (CFW-FULL); `encMode=2` = AES-128-CBC with known key (CFW-FULL); `encMode=3` = 5-round AES-128-CBC (user `--key` required) + ECDSA P-256 signature (Read-Only). |
+| **Method-4 LZSS** | Fujifilm's bit-packed LZSS compression used inside Type 4/5/6/7/8 `.DAT` firmware streams (decompressed and surgically re-compressed by `brands/fujifilm.mjs`). |
+| **SDRAM VMA** | Virtual Memory Address where the camera's bootloader loads the firmware into RAM — auto-detected by the toolkit so Ghidra resolves all function pointers and strings accurately. |
+| **Roundtrip SHA-256** | **100% Bit-for-Bit** proof that unpacking and repacking an unmodified official firmware reproduces the exact same SHA-256 hash as the original file. |
+
+</details>
+
 ---
 
 ## Verified Camera Compatibility (98 Models)
