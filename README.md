@@ -2,13 +2,15 @@
 
 **Universal, zero-dependency reverse-engineering & modding toolkit for Panasonic Lumix & Leica (rebadged Venus Engine) `UPD` camera firmwares (MN103S / AM33).**
 
+> **42 Verified Models** | **~380,000+ Ghidra MN103S C Functions Decompiled (~99.91% avg. clean)** | **3 Firmware Generations (`encMode=1` MT19937, `encMode=2` AES-128-CBC, Raw 34B-framed M4/3)** + **3 Partial `encMode=3`**
+
 This repository gives camera owners, researchers, and tinkerers the tools to **inspect, decrypt, unpack, analyze, modify, repack, and re-sign** their own Panasonic Lumix firmware `.bin` files — including models that were never supported by PTool.
 
 > **No proprietary firmware binaries are hosted in this repository.** Bring your own official `.bin` update file downloaded from Panasonic's support site.
 
 ---
 
-## Verified Camera Compatibility (30 Models)
+## Verified Camera Compatibility (42 Models)
 
 <details open>
 <summary><strong>Micro Four Thirds — M4/3 (9 models: <code>encMode=2</code> AES-128-CBC &amp; Raw 34-byte Framed)</strong></summary>
@@ -74,6 +76,18 @@ This repository gives camera owners, researchers, and tinkerers the tools to **i
 | **DMC-FX40 / DMC-FX48** | Venus Engine V (MN103S) | `FX40_110.bin` | 13 | `0x77900000` | **100% Bit-for-Bit** | [lumix-fx40-firmware-tools](https://github.com/iampaulc/lumix-fx40-firmware-tools) |
 | **DMC-FX550 / DMC-FX580** | Venus Engine V (MN103S) | `FX550110.bin` | 13 | `0x77900000` | **100% Bit-for-Bit** | [lumix-fx550-firmware-tools](https://github.com/iampaulc/lumix-fx550-firmware-tools) |
 | **DMC-ZX3 / DMC-ZR3** | Venus Engine HD II (MN103S) | `ZX3__V11.bin` | 15 | `0x77880000` | **100% Bit-for-Bit** | [lumix-zx3-firmware-tools](https://github.com/iampaulc/lumix-zx3-firmware-tools) |
+| **DMC-FH22 / DMC-FS33** | Venus Engine IV (MN103S) | `FH22_V12.bin` | 12 | `0x77900000` | **100% Bit-for-Bit** | [lumix-fh22-firmware-tools](https://github.com/iampaulc/lumix-fh22-firmware-tools) |
+| **DMC-FP1** | Venus Engine IV (MN103S) | `FP1__V11.bin` | 12 | `0x77900000` | **100% Bit-for-Bit** | [lumix-fp1-firmware-tools](https://github.com/iampaulc/lumix-fp1-firmware-tools) |
+| **DMC-FP2** | Venus Engine IV (MN103S) | `FP2__V11.bin` | 12 | `0x77900000` | **100% Bit-for-Bit** | [lumix-fp2-firmware-tools](https://github.com/iampaulc/lumix-fp2-firmware-tools) |
+| **DMC-FP3** | Venus Engine IV (MN103S) | `FP3__V13.bin` | 12 | `0x77900000` | **100% Bit-for-Bit** | [lumix-fp3-firmware-tools](https://github.com/iampaulc/lumix-fp3-firmware-tools) |
+| **DMC-FS4** | Venus Engine IV (MN103S) | `FS4__110.bin` | 11 | `0x75be0000` | **100% Bit-for-Bit** | [lumix-fs4-firmware-tools](https://github.com/iampaulc/lumix-fs4-firmware-tools) |
+| **DMC-FS6** | Venus Engine IV (MN103S) | `FS6__110.bin` | 11 | `0x75be0000` | **100% Bit-for-Bit** | [lumix-fs6-firmware-tools](https://github.com/iampaulc/lumix-fs6-firmware-tools) |
+| **DMC-FS42** | Venus Engine IV (MN103S) | `FS42_110.bin` | 11 | `0x75be0000` | **100% Bit-for-Bit** | [lumix-fs42-firmware-tools](https://github.com/iampaulc/lumix-fs42-firmware-tools) |
+| **DMC-FS62** | Venus Engine IV (MN103S) | `FS62_110.bin` | 11 | `0x75be0000` | **100% Bit-for-Bit** | [lumix-fs62-firmware-tools](https://github.com/iampaulc/lumix-fs62-firmware-tools) |
+| **DMC-FX70** | Venus Engine HD II (MN103S) | `FX70_V11.bin` | 15 | `0x77880000` | **100% Bit-for-Bit** | [lumix-fx70-firmware-tools](https://github.com/iampaulc/lumix-fx70-firmware-tools) |
+| **DMC-FX700** | Venus Engine FHD (MN103S) | `FX700V11.bin` | 15 | `0x77880000` | **100% Bit-for-Bit** | [lumix-fx700-firmware-tools](https://github.com/iampaulc/lumix-fx700-firmware-tools) |
+| **DMC-LS85** | Venus Engine IV (MN103S) | `LS85_110.bin` | 11 | `0x75be0000` | **100% Bit-for-Bit** | [lumix-ls85-firmware-tools](https://github.com/iampaulc/lumix-ls85-firmware-tools) |
+| **DMC-S1 / DMC-S3** | Venus Engine VI (MN103S) | `S1___V11.bin` | 12 | `0x77900000` | **100% Bit-for-Bit** | [lumix-s1-firmware-tools](https://github.com/iampaulc/lumix-s1-firmware-tools) |
 
 </details>
 
