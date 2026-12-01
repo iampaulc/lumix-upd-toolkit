@@ -6,17 +6,19 @@
 | :---: | :---: | :---: | :---: |
 | **87** *(39 Lumix + 3 Leica + 45 Fujifilm)* | **380,000+** *(Ghidra 12.2)* | **99.91%** | Lumix/Leica `UPD` (`encMode=1/2/3`, Raw M4/3) · Fujifilm `.DAT` (Type 4/5/6/7/8) |
 
-**Navigation:** [Lumix & Leica (42)](#verified-camera-compatibility-42-models) · [Partial `encMode=3`](#partial-support--encmode3-read-only-no-cfw) · [Fujifilm `.DAT`](#fujifilm-dat-compatibility-cfw-vs-read-only) · [Modular Architecture](#modular-architecture) · [Quick Start](#quick-start) · [Crypto Specs](#how-panasonic-upd-mode-2-works)
+**Navigation:** [Panasonic Lumix (42)](#panasonic-lumix-39-cfw-full--3-read-only) · [Leica (3)](#leica-3-cfw-full) · [Fujifilm (45)](#fujifilm-26-cfw-full--19-read-only) · [Architecture](#modular-architecture) · [Quick Start](#quick-start) · [Crypto Specs](#how-panasonic-upd-mode-2-works)
 
 ---
 
-> **No proprietary firmware binaries are hosted in this repository.** Bring your own official `.bin` update file downloaded from Panasonic's support site.
+> **No proprietary firmware binaries are hosted in this repository.** Bring your own official `.bin` or `.DAT` update file downloaded from the manufacturer's support site.
 
 ---
 
-## Verified Camera Compatibility (42 Models)
+## Verified Camera Compatibility (87 Models)
 
-<details open>
+### Panasonic Lumix (39 CFW-FULL + 3 Read-Only)
+
+<details>
 <summary><strong>Micro Four Thirds — M4/3 (9 models: <code>encMode=2</code> AES-128-CBC &amp; Raw 34-byte Framed)</strong></summary>
 
 | Model | SoC / CPU | Firmware Tested | Partitions | SDRAM VMA (auto) | Roundtrip SHA-256 | Companion Repo |
@@ -96,24 +98,9 @@
 </details>
 
 <details>
-<summary><strong>Leica — Rebadged Venus Engine (3 models: <code>encMode=1</code> MT19937)</strong></summary>
+<summary><strong>Partial Support — <code>encMode=3 / hashMode=3</code> Read-Only, NO CFW (3 tested, 15+ confirmed)</strong></summary>
 
-| Model | SoC / CPU | Firmware Tested | Partitions | SDRAM VMA (auto) | Roundtrip SHA-256 | Companion Repo |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Leica D-Lux 4** *(LX3)* | Venus Engine IV (MN103S) | `DLX4_220.bin` | 8 | `0x77be0000` | **100% Bit-for-Bit** | [lumix-dlux4-firmware-tools](https://github.com/iampaulc/lumix-dlux4-firmware-tools) |
-| **Leica D-Lux 5** *(LX5)* | Venus Engine FHD (MN103S) | `DL5__V20.bin` | 15 | `0x77880000` | **100% Bit-for-Bit** | [lumix-dlux5-firmware-tools](https://github.com/iampaulc/lumix-dlux5-firmware-tools) |
-| **Leica V-Lux 20** *(TZ10)* | Venus Engine HD II (MN103S) | `VL20_V20.bin` | 16 | `0x77880000` | **100% Bit-for-Bit** | [lumix-vlux20-firmware-tools](https://github.com/iampaulc/lumix-vlux20-firmware-tools) |
-
-</details>
-
-Any other 2008–2012 Panasonic Lumix or rebadged Leica camera using **`UPD\0`** containers with `encMode = 1` and `hashMode = 2` (e.g. `FZ38`, `FZ47/48`, `FZ150`, `V-Lux 2/3/30`, etc.) is a prime candidate. Pull requests adding newly tested models to the tables above are welcome!
-
-### Partial Support — `encMode=3` (Read-Only, NO CFW)
-
-<details>
-<summary><strong>Newer <code>encMode=3 / hashMode=3</code> Models (3 tested, 15+ confirmed — container &amp; partition table only, no CFW)</strong></summary>
-
-`lumix_fw_tool.mjs` (`info` and `unpack`) verifies the outer CRC-32 (`@0x040`) and parses the unencrypted container header (`"panasonic"` @ `0x200`, 64-byte **ECDSA P-256** signature @ `0x220`, inner `UPD\0` @ `0x2A0`, and 92-byte partition entries @ `0x2EC` containing each partition's plaintext `SHA-256` and 16-byte `IV`). However, all code partitions (`flg=3`) remain individually encrypted and the ECDSA P-256 signature blocks custom flashing.
+`open-camera-firmware.mjs` (`info` and `unpack`) verifies the outer CRC-32 (`@0x040`) and parses the unencrypted container header (`"panasonic"` @ `0x200`, 64-byte **ECDSA P-256** signature @ `0x220`, inner `UPD\0` @ `0x2A0`, and 92-byte partition entries @ `0x2EC` containing each partition's plaintext `SHA-256` and 16-byte `IV`). However, all code partitions (`flg=3`) remain individually encrypted and the ECDSA P-256 signature blocks custom flashing.
 
 | Model | Firmware Tested | Partitions | Support Level |
 | :--- | :--- | :--- | :--- |
@@ -128,24 +115,23 @@ If you own an `encMode=3` camera (or donor board) and can pull a raw **SPI NOR f
 
 </details>
 
----
+### Leica (3 CFW-FULL)
 
-## Fujifilm `.DAT` Compatibility (CFW vs Read-Only)
+<details>
+<summary><strong>Rebadged Venus Engine — D-Lux / V-Lux (3 models: <code>encMode=1</code> MT19937)</strong></summary>
 
-Fujifilm `.DAT` updates use whole-file/payload bit inversion (`XOR 0xFF`), **Method-4 LZSS** compressed streams with 32-bit or 64-bit inner headers (`base`, `initialized_size`, `entry`), and (on Type 6) five 32-bit `~sum` integrity words.
+| Model | SoC / CPU | Firmware Tested | Partitions | SDRAM VMA (auto) | Roundtrip SHA-256 | Companion Repo |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Leica D-Lux 4** *(LX3)* | Venus Engine IV (MN103S) | `DLX4_220.bin` | 8 | `0x77be0000` | **100% Bit-for-Bit** | [lumix-dlux4-firmware-tools](https://github.com/iampaulc/lumix-dlux4-firmware-tools) |
+| **Leica D-Lux 5** *(LX5)* | Venus Engine FHD (MN103S) | `DL5__V20.bin` | 15 | `0x77880000` | **100% Bit-for-Bit** | [lumix-dlux5-firmware-tools](https://github.com/iampaulc/lumix-dlux5-firmware-tools) |
+| **Leica V-Lux 20** *(TZ10)* | Venus Engine HD II (MN103S) | `VL20_V20.bin` | 16 | `0x77880000` | **100% Bit-for-Bit** | [lumix-vlux20-firmware-tools](https://github.com/iampaulc/lumix-vlux20-firmware-tools) |
 
-| Generation / SoC | `.DAT` Type | Camera Models | Support Level | Capabilities |
-| :--- | :---: | :--- | :---: | :--- |
-| **EXR / EXR Pro / EXR II** | **Type 4 / 5** | X100, X10, X-S1, X-Pro1, X-E1, X100S, X20, X-M1, X-E2, XQ1, X-T1, X30, X100T, XQ2, X-T10, X-E2S, X70, XF1, X-A1/A2/A3/A10 | **CFW FULL** | `info`, `decrypt` (`XOR 0xFF`), `unpack` (Method-4), Ghidra ARM32 RE, surgical `recompress` |
-| **X-Processor Pro** | **Type 5 / 6** | X-Pro2, X-T2, X-T20, X100F, X-E3, X-H1, GFX 50S, GFX 50R | **CFW FULL** | `info`, `decrypt`, `unpack`, Ghidra RE, `recompress` + Type-6 `verify`/`reseal` |
-| **X-Processor 4** | **Type 6** *(no XP5 envelope)* | X-T3, X-T30, X-Pro3, X-T4, X100V, X-S10, X-E4, X-T30 II, GFX 100, GFX 100S | **CFW FULL** | `info`, `decrypt`, `unpack`, Ghidra ARM/AArch64 RE, `recompress` + 5x `~sum` `verify`/`reseal` |
-| **X-Processor 5 (Setup Envelope)** | **Type 6 XP5** (`0x274`) | Transitional XP5 updates | **READ-ONLY** | `info`, `decrypt`, `unpack`, Ghidra RE — signed setup envelope blocks CFW |
-| **X-Processor 5 / GFX Recent** | **Type 7 / 8** (`0x2bc`) | X-H2S, X-H2, X-T5, X-S20, X100VI, X-T50, X-M5, X-E5, X-T30 III, GFX100 II, GFX100RF | **READ-ONLY** | `info`, `decrypt`, `unpack` (64-bit AArch64 streams), Ghidra RE — **ECDSA P-256 DER** trailer (70–72 bytes) blocks CFW |
+</details>
 
----
+### Fujifilm (26 CFW-FULL + 19 Read-Only)
 
-<details open>
-<summary><strong>Fujifilm CFW-FULL (26 verified models — Type 4 / 5 / 6)</strong></summary>
+<details>
+<summary><strong>CFW-FULL — Type 4 / 5 / 6 (26 verified models: <code>XOR 0xFF</code> + Method-4 LZSS)</strong></summary>
 
 | Model | Processor | Firmware Tested | Type | Streams | Verification | Companion Repo |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- |
