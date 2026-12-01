@@ -1,4 +1,4 @@
-# lumix-upd-toolkit
+# open-camera-firmware
 
 **Universal, zero-dependency reverse-engineering & modding toolkit for Panasonic Lumix & Leica (rebadged Venus Engine) `UPD` camera firmwares (MN103S / AM33).**
 
