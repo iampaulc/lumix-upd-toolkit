@@ -2,25 +2,13 @@
 
 **Universal, zero-dependency reverse-engineering & modding toolkit for Panasonic Lumix & Leica (rebadged Venus Engine) `UPD` camera firmwares (MN103S / AM33).**
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Verified_Models-42-2563EB?style=for-the-badge" alt="42 Verified Models" />
-  <img src="https://img.shields.io/badge/Decompiled_C_Functions-380K%2B-059669?style=for-the-badge" alt="380K+ Functions" />
-  <img src="https://img.shields.io/badge/Avg_Clean_Decompilation-99.91%25-10B981?style=for-the-badge" alt="99.91% Clean" />
-  <img src="https://img.shields.io/badge/Partial_encMode%3D3-3_Models-D97706?style=for-the-badge" alt="3 Partial encMode=3" />
-</p>
-
-| Verified Cameras | Decompiled C Functions | Avg. Clean Rate | Generations Cracked |
+| Verified Cameras | Decompiled C Functions | Avg. Clean Rate | Generations Supported |
 | :---: | :---: | :---: | :---: |
-| **42** *(39 Lumix + 3 Leica)* | **380,000+** *(Ghidra 12.2 MN103S)* | **99.91%** | `encMode=1` (MT19937) · `encMode=2` (AES-128-CBC) · Raw 34B M4/3 |
+| **42** *(39 Lumix + 3 Leica)* | **380,000+** *(Ghidra 12.2 MN103S)* | **99.91%** | `encMode=1` (MT19937) · `encMode=2` (AES-128-CBC) · Raw 34B M4/3 · `encMode=3` *(read-only)* |
 
-<p align="center">
-  <a href="#verified-camera-compatibility-42-models">Compatibility</a> ·
-  <a href="#partial-support--newer-encmode--3--hashmode--3-containers-read-only-no-cfw">Partial <code>encMode=3</code></a> ·
-  <a href="#quick-start">Quick Start</a> ·
-  <a href="#how-panasonic-upd-mode-2-works">Crypto Specs</a>
-</p>
+**Navigation:** [Compatibility (42)](#verified-camera-compatibility-42-models) · [Partial `encMode=3`](#partial-support--encmode3-read-only-no-cfw) · [Quick Start](#quick-start) · [Crypto Specs](#how-panasonic-upd-mode-2-works)
 
-This repository gives camera owners, researchers, and tinkerers the tools to **inspect, decrypt, unpack, analyze, modify, repack, and re-sign** their own Panasonic Lumix firmware `.bin` files — including models that were never supported by PTool.
+---
 
 > **No proprietary firmware binaries are hosted in this repository.** Bring your own official `.bin` update file downloaded from Panasonic's support site.
 
@@ -120,25 +108,25 @@ This repository gives camera owners, researchers, and tinkerers the tools to **i
 
 Any other 2008–2012 Panasonic Lumix or rebadged Leica camera using **`UPD\0`** containers with `encMode = 1` and `hashMode = 2` (e.g. `FZ38`, `FZ47/48`, `FZ150`, `V-Lux 2/3/30`, etc.) is a prime candidate. Pull requests adding newly tested models to the tables above are welcome!
 
-### Partial Support — Newer `encMode = 3 / hashMode = 3` Containers (Read-Only, NO CFW)
+### Partial Support — `encMode=3` (Read-Only, NO CFW)
 
-> [!WARNING]
-> **Partial progress only — Custom Firmware (CFW) / flashing is NOT possible on `encMode = 3` models.**
-> `lumix_fw_tool.mjs` (`info` and `unpack`) verifies the outer CRC-32 and parses/extracts the unencrypted `encMode = 3` container header (`"panasonic"` @ `0x200`, 64-byte ECDSA P-256 signature @ `0x220`, inner `UPD\0` @ `0x2A0`, and 92-byte partition entries @ `0x2EC` containing each partition's plaintext `SHA-256` and 16-byte `IV`).
-> However, all code partitions (`flg = 3`, e.g. `boot`, `loader1..3`, `program`, `postboot1..5`, `osdover`, `osddata`) remain **individually encrypted** and the container is protected by an **ECDSA P-256 digital signature**, so modifying, repacking, or flashing custom firmware is **not supported**.
+<details>
+<summary><strong>Newer <code>encMode=3 / hashMode=3</code> Models (3 tested, 15+ confirmed — container &amp; partition table only, no CFW)</strong></summary>
 
-| Model | Firmware Tested | Format | Partitions | Support Level |
-| :--- | :--- | :--- | :--- | :--- |
-| **DMC-LF1** | `LF1__V12.bin` | `encMode=3 / hashMode=3` | 24 (8 plain/sparse, 16 encrypted) | **Partial (Read-only `info`/`unpack` — NO CFW)** |
-| **DMC-ZS60 / DMC-TZ80 / TZ81 / TZ82** | `ZS60_V12.bin` | `encMode=3 / hashMode=3` | 22 (4 plain/sparse, 18 encrypted) | **Partial (Read-only `info`/`unpack` — NO CFW)** |
-| **DMC-SZ9** | `SZ9__V13.bin` | `encMode=3 / hashMode=3` | 26 (5 plain/sparse, 21 encrypted) | **Partial (Read-only `info`/`unpack` — NO CFW)** |
+`lumix_fw_tool.mjs` (`info` and `unpack`) verifies the outer CRC-32 (`@0x040`) and parses the unencrypted container header (`"panasonic"` @ `0x200`, 64-byte **ECDSA P-256** signature @ `0x220`, inner `UPD\0` @ `0x2A0`, and 92-byte partition entries @ `0x2EC` containing each partition's plaintext `SHA-256` and 16-byte `IV`). However, all code partitions (`flg=3`) remain individually encrypted and the ECDSA P-256 signature blocks custom flashing.
 
-*(Other 2013+ Lumix models in the same `encMode = 3` generation — such as **GM1, GM5, GX7, GH3, GH4, LX100, TZ60/ZS40, TZ70/ZS50**, etc. — are expected to share this container layout.)*
+| Model | Firmware Tested | Partitions | Support Level |
+| :--- | :--- | :--- | :--- |
+| **DMC-LF1** | `LF1__V12.bin` | 24 (8 plain/sparse, 16 encrypted) | **Partial (Read-only `info`/`unpack` — NO CFW)** |
+| **DMC-ZS60 / DMC-TZ80 / TZ81 / TZ82** | `ZS60_V12.bin` | 22 (4 plain/sparse, 18 encrypted) | **Partial (Read-only `info`/`unpack` — NO CFW)** |
+| **DMC-SZ9** | `SZ9__V13.bin` | 26 (5 plain/sparse, 21 encrypted) | **Partial (Read-only `info`/`unpack` — NO CFW)** |
 
-#### Help Unlock `encMode = 3` (Hardware / Bootloader Dump Needed)
-Unlike `encMode = 1` and `encMode = 2`, the `.bin` update files alone do not expose the per-partition decryption keys, and the ECDSA P-256 signature blocks unauthenticated flashes. If you own an `encMode = 3` camera (or a donor/parts board) and have experience with hardware dumping:
-- **What helps**: a raw **SPI NOR flash / NAND / bootloader dump** (e.g. via an SOIC-8 clip + **CH341A** / Raspberry Pi SPI programmer, or UART/JTAG service pads) from a 2013+ Lumix body.
-- **How to contribute**: open a GitHub Issue or PR with your camera model, hardware setup, and dump details so we can reverse-engineer the bootloader key schedule together.
+*(Other 2013+ Lumix models in the same `encMode=3` generation — such as **GM1, GM5, GX7, GH3, GH4, LX100, TZ60/ZS40, TZ70/ZS50, FT5, FZ80, FZ300, FZ1000, LX10, TZ100, TZ200**, etc. — share this layout.)*
+
+**Help Unlock `encMode=3` (Hardware / Bootloader Dump Needed):**
+If you own an `encMode=3` camera (or donor board) and can pull a raw **SPI NOR flash / NAND / bootloader dump** (e.g. via SOIC-8 clip + **CH341A** / Raspberry Pi SPI, or UART/JTAG service pads), open a GitHub Issue or PR with your camera model, hardware setup, and dump details so we can reverse-engineer the bootloader key schedule together.
+
+</details>
 
 ---
 
