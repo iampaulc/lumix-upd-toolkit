@@ -30,6 +30,11 @@ This repository gives camera owners, researchers, and tinkerers the tools to **i
 | **DMC-FS15** | Venus Engine IV (MN103S) | `FS15_130.bin` | 11 | `0x75be0000` | **100% Bit-for-Bit** | [lumix-fs15-firmware-tools](https://github.com/iampaulc/lumix-fs15-firmware-tools) |
 | **DMC-FS25** | Venus Engine IV (MN103S) | `FS25_110.bin` | 11 | `0x75be0000` | **100% Bit-for-Bit** | [lumix-fs25-firmware-tools](https://github.com/iampaulc/lumix-fs25-firmware-tools) |
 | **DMC-ZX3 / DMC-ZR3** | Venus Engine HD II (MN103S) | `ZX3__V11.bin` | 15 | `0x77880000` | **100% Bit-for-Bit** | [lumix-zx3-firmware-tools](https://github.com/iampaulc/lumix-zx3-firmware-tools) |
+| **DMC-GH2** *(M4/3 `encMode=2`)* | Venus Engine FHD (MN103S) | `GH2__V11.bin`, `GH2__V12.bin` | 2 | `0x40000000` | **100% Bit-for-Bit (AES-128-CBC)** | [lumix-gh2-firmware-tools](https://github.com/iampaulc/lumix-gh2-firmware-tools) |
+| **DMC-GF2** *(M4/3 `encMode=2`)* | Venus Engine FHD (MN103S) | `GF2__V11.bin` | 2 | `0x40000000` | **100% Bit-for-Bit (AES-128-CBC)** | [lumix-gf2-firmware-tools](https://github.com/iampaulc/lumix-gf2-firmware-tools) |
+| **DMC-GF3** *(M4/3 `encMode=2`)* | Venus Engine FHD (MN103S) | `GF3__V12.bin` | 2 | `0x40000000` | **100% Bit-for-Bit (AES-128-CBC)** | [lumix-gf3-firmware-tools](https://github.com/iampaulc/lumix-gf3-firmware-tools) |
+| **DMC-G3** *(M4/3 `encMode=2`)* | Venus Engine FHD (MN103S) | `G3___V12.bin` | 2 | `0x40000000` | **100% Bit-for-Bit (AES-128-CBC)** | [lumix-g3-firmware-tools](https://github.com/iampaulc/lumix-g3-firmware-tools) |
+| **DMC-GX1** *(M4/3 `encMode=2`)* | Venus Engine FHD (MN103S) | `GX1__V11.bin` | 2 | `0x40000000` | **100% Bit-for-Bit (AES-128-CBC)** | [lumix-gx1-firmware-tools](https://github.com/iampaulc/lumix-gx1-firmware-tools) |
 
 Any other Panasonic Lumix camera using **`UPD\0`** containers with `encMode = 1` and `hashMode = 2` (2008–2012+ Venus Engine IV / V / HD / HD II era — e.g. TZ7, TZ8, TZ10, FZ38, LX3, LX5, FT1/FT2, etc.) is a prime candidate. Pull requests adding newly tested models to the table above are welcome!
 

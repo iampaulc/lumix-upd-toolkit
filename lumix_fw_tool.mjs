@@ -32,6 +32,26 @@ import zlib from 'node:zlib';
 
 const DEFAULT_KEY_HEX = '0c9ef8efe6cd114f1f441e3e6735c285';
 
+// Per-model AES-128-CBC keys for Panasonic UPD encMode=2 (Micro Four Thirds Venus Engine FHD/HD II)
+const ENC2_MODEL_KEYS = {
+  GH2: '90b43b5ce34c6e667fb28376b5fa5c27',
+  GF2: '4b8ba02b85110dcec98b591f5528fbc2',
+  GF3: '3f7e85394912a4d81247c9af4e20ce81',
+  G3:  'e686c04a4336f0bf23fd56f925ee553e',
+  GX1: 'e4252eb939691d4af1084995691e6151',
+};
+
+function resolveEnc2Key(modelId, explicitKeyHex) {
+  if (explicitKeyHex && explicitKeyHex !== DEFAULT_KEY_HEX) {
+    return Buffer.from(explicitKeyHex.replace(/^0x/i, '').trim(), 'hex');
+  }
+  const keyHex = ENC2_MODEL_KEYS[modelId.toUpperCase()];
+  if (!keyHex) {
+    throw new Error(`No built-in encMode=2 AES-128 key for model "${modelId}". Supply --key <32-hex>.`);
+  }
+  return Buffer.from(keyHex, 'hex');
+}
+
 function temper(y) {
   y = y >>> 0;
   y ^= y >>> 11;
@@ -237,20 +257,33 @@ function cmdInfo(filePath) {
 function cmdDecrypt(inPath, outPath, keyHex) {
   const enc = fs.readFileSync(inPath);
   const info = parseUpdHeader(enc);
-  if (info.encMode !== 1) {
-    console.warn(`Warning: header encMode is ${info.encMode} (expected 1 for UPD Mode 2). Proceeding anyway...`);
-  }
-  const nWords = info.payloadLength >>> 2;
-  const W = buildMtStream(Math.ceil(nWords * 1.6) + 1024, keyHex);
   const out = Buffer.from(enc);
 
-  let idx = 0;
-  for (let i = 0; i < nWords; i++) {
-    const off = info.payloadOffset + i * 4;
-    const c = enc.readUInt32LE(off);
-    const p = (c ^ temper(W[idx])) >>> 0;
-    out.writeUInt32LE(p, off);
-    idx += 1 + (popcnt32(p) & 1);
+  if (info.encMode === 2) {
+    const aesKey = resolveEnc2Key(info.modelId, keyHex);
+    const iv = enc.subarray(0x80, 0x90);
+    const decipher = crypto.createDecipheriv('aes-128-cbc', aesKey, iv);
+    decipher.setAutoPadding(false);
+    const decPayload = Buffer.concat([
+      decipher.update(enc.subarray(info.payloadOffset, info.payloadOffset + info.payloadLength)),
+      decipher.final(),
+    ]);
+    decPayload.copy(out, info.payloadOffset);
+  } else {
+    if (info.encMode !== 1) {
+      console.warn(`Warning: header encMode is ${info.encMode} (expected 1 for MT19937 or 2 for AES-128-CBC). Proceeding with MT19937...`);
+    }
+    const nWords = info.payloadLength >>> 2;
+    const W = buildMtStream(Math.ceil(nWords * 1.6) + 1024, keyHex);
+
+    let idx = 0;
+    for (let i = 0; i < nWords; i++) {
+      const off = info.payloadOffset + i * 4;
+      const c = enc.readUInt32LE(off);
+      const p = (c ^ temper(W[idx])) >>> 0;
+      out.writeUInt32LE(p, off);
+      idx += 1 + (popcnt32(p) & 1);
+    }
   }
 
   const md5Actual = crypto.createHash('md5')
@@ -259,7 +292,7 @@ function cmdDecrypt(inPath, outPath, keyHex) {
   const ok = md5Actual === info.md5Expected;
   fs.writeFileSync(outPath, out);
   console.log(`Decrypted image written : ${path.resolve(outPath)}`);
-  console.log(`Model / Version         : ${info.modelId} v${info.fwVersionStr}`);
+  console.log(`Model / Version         : ${info.modelId} v${info.fwVersionStr} (encMode=${info.encMode})`);
   console.log(`Expected MD5 (@0x040)   : ${info.md5Expected}`);
   console.log(`Actual MD5 (plaintext)  : ${md5Actual} -> ${ok ? 'INTEGRITY 100% VERIFIED!' : 'MISMATCH!'}`);
   if (!ok) process.exit(2);
@@ -316,17 +349,30 @@ function cmdEncrypt(inPlainPath, outEncPath, newVerStr, newRevStr, keyHex) {
     .digest();
   md5Plain.copy(plain, 0x040);
 
-  const nWords = info.payloadLength >>> 2;
-  const W = buildMtStream(Math.ceil(nWords * 1.6) + 1024, keyHex);
   const out = Buffer.from(plain);
 
-  let idx = 0;
-  for (let i = 0; i < nWords; i++) {
-    const off = info.payloadOffset + i * 4;
-    const p = plain.readUInt32LE(off);
-    const c = (p ^ temper(W[idx])) >>> 0;
-    out.writeUInt32LE(c, off);
-    idx += 1 + (popcnt32(p) & 1);
+  if (info.encMode === 2) {
+    const aesKey = resolveEnc2Key(info.modelId, keyHex);
+    const iv = plain.subarray(0x80, 0x90);
+    const cipher = crypto.createCipheriv('aes-128-cbc', aesKey, iv);
+    cipher.setAutoPadding(false);
+    const encPayload = Buffer.concat([
+      cipher.update(plain.subarray(info.payloadOffset, info.payloadOffset + info.payloadLength)),
+      cipher.final(),
+    ]);
+    encPayload.copy(out, info.payloadOffset);
+  } else {
+    const nWords = info.payloadLength >>> 2;
+    const W = buildMtStream(Math.ceil(nWords * 1.6) + 1024, keyHex);
+
+    let idx = 0;
+    for (let i = 0; i < nWords; i++) {
+      const off = info.payloadOffset + i * 4;
+      const p = plain.readUInt32LE(off);
+      const c = (p ^ temper(W[idx])) >>> 0;
+      out.writeUInt32LE(c, off);
+      idx += 1 + (popcnt32(p) & 1);
+    }
   }
 
   fs.writeFileSync(outEncPath, out);
