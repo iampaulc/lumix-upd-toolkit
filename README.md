@@ -2,11 +2,11 @@
 
 **Modular, zero-dependency reverse-engineering & modding toolkit for Panasonic Lumix, Leica (Venus Engine `UPD`), and Fujifilm (`.DAT`) camera firmwares.**
 
-| Verified Cameras | Decompiled C Functions | Avg. Clean Rate | Brands & Generations Supported |
+| Verified Cameras | Companion Repos | Decompiled C Functions | Brands & Formats Supported |
 | :---: | :---: | :---: | :---: |
-| **87** *(39 Lumix + 3 Leica + 45 Fujifilm)* | **380,000+** *(Ghidra 12.2)* | **99.91%** | Lumix/Leica `UPD` (`encMode=1/2/3`, Raw M4/3) · Fujifilm `.DAT` (Type 4/5/6/7/8) |
+| **98** *(43 Lumix + 3 Leica + 52 Fujifilm)* | **83+ live** *(42 Lumix/Leica + 41 Fujifilm)* | **1,000,000+** *(Ghidra 12.2)* | Lumix/Leica `UPD` (`encMode=1/2/3`, Raw M4/3) · Fujifilm `.DAT` (Type 4/5/6/7/8 + `LENGTH=`) |
 
-**Navigation:** [Panasonic Lumix (42)](#panasonic-lumix-39-cfw-full--3-read-only) · [Leica (3)](#leica-3-cfw-full) · [Fujifilm (45)](#fujifilm-26-cfw-full--19-read-only) · [Architecture](#modular-architecture) · [Quick Start](#quick-start) · [Crypto Specs](#how-panasonic-upd-mode-2-works)
+**Navigation:** [Panasonic Lumix (43)](#panasonic-lumix-39-cfw-full--4-read-only) · [Leica (3)](#leica-3-cfw-full) · [Fujifilm (52)](#fujifilm-26-cfw-full--19-read-only--7-plaintext-length) · [Architecture](#modular-architecture) · [Quick Start](#quick-start) · [Crypto Specs](#how-panasonic-upd-mode-2-works)
 
 ---
 
@@ -14,9 +14,9 @@
 
 ---
 
-## Verified Camera Compatibility (87 Models)
+## Verified Camera Compatibility (98 Models)
 
-### Panasonic Lumix (39 CFW-FULL + 3 Read-Only)
+### Panasonic Lumix (39 CFW-FULL + 4 Read-Only)
 
 <details>
 <summary><strong>Micro Four Thirds — M4/3 (9 models: <code>encMode=2</code> AES-128-CBC &amp; Raw 34-byte Framed)</strong></summary>
@@ -137,15 +137,15 @@ If you own an `encMode=3` camera (or donor board) and can pull a raw **SPI NOR f
 
 </details>
 
-### Fujifilm (26 CFW-FULL + 19 Read-Only)
+### Fujifilm (26 CFW-FULL + 19 Read-Only + 7 Plaintext `LENGTH=`)
 
 <details>
 <summary><strong>CFW-FULL — Type 4 / 5 / 6 (26 verified models: <code>XOR 0xFF</code> + Method-4 LZSS)</strong></summary>
 
 | Model | Processor | Firmware Tested | Type | Streams | Verification | Companion Repo |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- |
-| **GFX 50R** | GFX/Other | `GXUP0002.DAT` (v3.17) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
-| **GFX 50S** | GFX/Other | `GXUP0001.DAT` (v4.82) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+| **GFX 50R** | GFX/Other | `GXUP0002.DAT` (v3.17) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-gfx-50r-firmware-tools](https://github.com/iampaulc/fujifilm-gfx-50r-firmware-tools) |
+| **GFX 50S** | GFX/Other | `GXUP0001.DAT` (v4.82) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-gfx-50s-firmware-tools](https://github.com/iampaulc/fujifilm-gfx-50s-firmware-tools) |
 | **X-A1** | other | `FWUP0003.DAT` (v1.80) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-x-a1-firmware-tools](https://github.com/iampaulc/fujifilm-x-a1-firmware-tools) |
 | **X-A2** | other | `FWUP0006.DAT` (v1.48) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-x-a2-firmware-tools](https://github.com/iampaulc/fujifilm-x-a2-firmware-tools) |
 | **X-E1** | EXR Processor Pro | `FWUP0001.DAT` (v2.113) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-x-e1-firmware-tools](https://github.com/iampaulc/fujifilm-x-e1-firmware-tools) |
@@ -153,8 +153,8 @@ If you own an `encMode=3` camera (or donor board) and can pull a raw **SPI NOR f
 | **X-E2S** | EXR Processor II | `FWUP0009.DAT` (v1.17) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-x-e2s-firmware-tools](https://github.com/iampaulc/fujifilm-x-e2s-firmware-tools) |
 | **X-E3** | X-Processor Pro | `FWUP0014.DAT` (v1.50) | Type 5 | 4 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-x-e3-firmware-tools](https://github.com/iampaulc/fujifilm-x-e3-firmware-tools) |
 | **X-M1** | EXR Processor II | `FWUP0002.DAT` (v1.80) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-x-m1-firmware-tools](https://github.com/iampaulc/fujifilm-x-m1-firmware-tools) |
-| **X-Pro1** | EXR Processor Pro | `FPUPDATE.DAT` (v3.130) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
-| **X-Pro2** | X-Processor Pro | `FWUP0008.DAT` (v5.17) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+| **X-Pro1** | EXR Processor Pro | `FPUPDATE.DAT` (v3.130) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-x-pro1-firmware-tools](https://github.com/iampaulc/fujifilm-x-pro1-firmware-tools) |
+| **X-Pro2** | X-Processor Pro | `FWUP0008.DAT` (v5.17) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-x-pro2-firmware-tools](https://github.com/iampaulc/fujifilm-x-pro2-firmware-tools) |
 | **X-S1** | EXR Processor | `FPUPDATE.DAT` (v1.02) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-x-s1-firmware-tools](https://github.com/iampaulc/fujifilm-x-s1-firmware-tools) |
 | **X-T1** | EXR Processor II | `FWUP0005.DAT` (v5.82) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-x-t1-firmware-tools](https://github.com/iampaulc/fujifilm-x-t1-firmware-tools) |
 | **X-T10** | EXR Processor II | `FWUP0007.DAT` (v1.49) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-x-t10-firmware-tools](https://github.com/iampaulc/fujifilm-x-t10-firmware-tools) |
@@ -185,18 +185,35 @@ If you own an `encMode=3` camera (or donor board) and can pull a raw **SPI NOR f
 | **X-H2** | X-Processor 5 | `FWUP0028.DAT` (v5.51) | Type 6 | 4 (AArch64 (64-bit)) | XP5 Setup Envelope | [fujifilm-x-h2-firmware-tools](https://github.com/iampaulc/fujifilm-x-h2-firmware-tools) |
 | **X-H2S** | X-Processor 5 | `FWUP0027.DAT` (v7.49) | Type 6 | 4 (AArch64 (64-bit)) | XP5 Setup Envelope | [fujifilm-x-h2s-firmware-tools](https://github.com/iampaulc/fujifilm-x-h2s-firmware-tools) |
 | **X-M5** | X-Processor 5 | `FWUP0034.DAT` (v1.48) | Type 8 | 7 (AArch64 (64-bit)) | ECDSA P-256 (72B) | [fujifilm-x-m5-firmware-tools](https://github.com/iampaulc/fujifilm-x-m5-firmware-tools) |
-| **X-Pro3** | X-Processor 4 | `FWUP0021.DAT` (v2.00) | Type 6 | 2 (ARM32 (32-bit)) | XP5 Setup Envelope | *Pending* |
+| **X-Pro3** | X-Processor 4 | `FWUP0021.DAT` (v2.00) | Type 6 | 2 (ARM32 (32-bit)) | XP5 Setup Envelope | [fujifilm-x-pro3-firmware-tools](https://github.com/iampaulc/fujifilm-x-pro3-firmware-tools) |
 | **X-S10** | X-Processor 4 | `FWUP0025.DAT` (v3.17) | Type 6 | 4 (ARM32 (32-bit)) | XP5 Setup Envelope | [fujifilm-x-s10-firmware-tools](https://github.com/iampaulc/fujifilm-x-s10-firmware-tools) |
 | **X-S20** | X-Processor 5 | `FWUP0031.DAT` (v3.48) | Type 6 | 4 (AArch64 (64-bit)) | XP5 Setup Envelope | [fujifilm-x-s20-firmware-tools](https://github.com/iampaulc/fujifilm-x-s20-firmware-tools) |
 | **X-T3** | X-Processor 4 | `FWUP0019.DAT` (v5.17) | Type 6 | 2 (ARM32 (32-bit)) | XP5 Setup Envelope | [fujifilm-x-t3-firmware-tools](https://github.com/iampaulc/fujifilm-x-t3-firmware-tools) |
 | **X-T30** | X-Processor 4 | `FWUP0020.DAT` (v2.01) | Type 6 | 2 (ARM32 (32-bit)) | XP5 Setup Envelope | [fujifilm-x-t30-firmware-tools](https://github.com/iampaulc/fujifilm-x-t30-firmware-tools) |
-| **X-T30 II** | X-Processor 4 | `FWUP0029.DAT` (v2.04) | Type 6 | 4 (ARM32 (32-bit)) | XP5 Setup Envelope | *Pending* |
-| **X-T30 III** | X-Processor 5 | `FWUP0037.DAT` (v1.16) | Type 8 | 7 (AArch64 (64-bit)) | ECDSA P-256 (72B) | *Pending* |
+| **X-T30 II** | X-Processor 4 | `FWUP0029.DAT` (v2.04) | Type 6 | 4 (ARM32 (32-bit)) | XP5 Setup Envelope | [fujifilm-x-t30-ii-firmware-tools](https://github.com/iampaulc/fujifilm-x-t30-ii-firmware-tools) |
+| **X-T30 III** | X-Processor 5 | `FWUP0037.DAT` (v1.16) | Type 8 | 7 (AArch64 (64-bit)) | ECDSA P-256 (72B) | [fujifilm-x-t30-iii-firmware-tools](https://github.com/iampaulc/fujifilm-x-t30-iii-firmware-tools) |
 | **X-T4** | X-Processor 4 | `FWUP0024.DAT` (v2.18) | Type 6 | 4 (ARM32 (32-bit)) | XP5 Setup Envelope | [fujifilm-x-t4-firmware-tools](https://github.com/iampaulc/fujifilm-x-t4-firmware-tools) |
 | **X-T5** | X-Processor 5 | `FWUP0030.DAT` (v4.50) | Type 6 | 4 (AArch64 (64-bit)) | XP5 Setup Envelope | [fujifilm-x-t5-firmware-tools](https://github.com/iampaulc/fujifilm-x-t5-firmware-tools) |
 | **X-T50** | X-Processor 5 | `FWUP0033.DAT` (v1.50) | Type 8 | 6 (AArch64 (64-bit)) | ECDSA P-256 (72B) | [fujifilm-x-t50-firmware-tools](https://github.com/iampaulc/fujifilm-x-t50-firmware-tools) |
 | **X100V** | X-Processor 4 | `FPUPDATE.DAT` (v3.01) | Type 6 | 2 (ARM32 (32-bit)) | XP5 Setup Envelope | [fujifilm-x100v-firmware-tools](https://github.com/iampaulc/fujifilm-x100v-firmware-tools) |
 | **X100VI** | X-Processor 5 | `FPUPDATE.DAT` (v1.49) | Type 8 | 6 (AArch64 (64-bit)) | ECDSA P-256 (72B) | [fujifilm-x100vi-firmware-tools](https://github.com/iampaulc/fujifilm-x100vi-firmware-tools) |
+
+</details>
+
+<details>
+<summary><strong>Fujifilm Entry-Level — Plaintext ASCII <code>LENGTH=</code> Container (7 verified models: <code>X-A3 / A5 / A7 / A10 / A20 / X-T100 / X-T200</code>)</strong></summary>
+
+These Bayer-sensor Fujifilm bodies use a multi-section plaintext container with `0x100`-aligned `LENGTH=...` / `CHECKSUM=...` ASCII headers and 32-bit byte-sum verification (fully supported by `open-camera-firmware.mjs info` and `unpack`).
+
+| Model | Firmware Tested | Container Format | Checksum | Support Level |
+| :--- | :--- | :--- | :--- | :--- |
+| **X-A3** | `FWUP0011.DAT` | ASCII `LENGTH=` (5 sections) | 32-bit byte-sum (5/5 MATCH) | `info` / `unpack` |
+| **X-A5** | `FWUP0016.DAT` | ASCII `LENGTH=` | 32-bit byte-sum | `info` / `unpack` |
+| **X-A7** | `FWUP0022.DAT` | ASCII `LENGTH=` | 32-bit byte-sum | `info` / `unpack` |
+| **X-A10** | `FWUP0012.DAT` | ASCII `LENGTH=` | 32-bit byte-sum | `info` / `unpack` |
+| **X-A20** | `FWUP0017.DAT` | ASCII `LENGTH=` | 32-bit byte-sum | `info` / `unpack` |
+| **X-T100** | `FWUP0018.DAT` | ASCII `LENGTH=` | 32-bit byte-sum | `info` / `unpack` |
+| **X-T200** | `FWUP0023.DAT` | ASCII `LENGTH=` | 32-bit byte-sum | `info` / `unpack` |
 
 </details>
 
@@ -211,7 +228,7 @@ lib/utils.mjs              # Shared crypto, entropy, and CLI helpers
 brands/
 ├── lumix.mjs              # Panasonic Lumix UPD (encMode=1/2/3 + Legacy M4/3)
 ├── leica.mjs              # Leica Panasonic-OEM UPD (D-LUX, V-LUX, C-LUX)
-└── fujifilm.mjs           # Fujifilm .DAT (Type 4/5/6/7/8, XOR 0xFF, Method-4 LZSS, Type-6 ~sum)
+└── fujifilm.mjs           # Fujifilm .DAT (Type 4/5/6/7/8, XOR 0xFF, Method-4 LZSS, Type-6 ~sum, ASCII LENGTH=)
 ```
 
 ---
