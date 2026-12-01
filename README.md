@@ -2,7 +2,16 @@
 
 **Universal, zero-dependency reverse-engineering & modding toolkit for Panasonic Lumix & Leica (rebadged Venus Engine) `UPD` camera firmwares (MN103S / AM33).**
 
-> **42 Verified Models** | **~380,000+ Ghidra MN103S C Functions Decompiled (~99.91% avg. clean)** | **3 Firmware Generations (`encMode=1` MT19937, `encMode=2` AES-128-CBC, Raw 34B-framed M4/3)** + **3 Partial `encMode=3`**
+<p align="center">
+  <img src="https://img.shields.io/badge/Verified_Models-42-2563EB?style=for-the-badge" alt="42 Verified Models" />
+  <img src="https://img.shields.io/badge/Decompiled_C_Functions-380K%2B-059669?style=for-the-badge" alt="380K+ Functions" />
+  <img src="https://img.shields.io/badge/Avg_Clean_Decompilation-99.91%25-10B981?style=for-the-badge" alt="99.91% Clean" />
+  <img src="https://img.shields.io/badge/Partial_encMode%3D3-3_Models-D97706?style=for-the-badge" alt="3 Partial encMode=3" />
+</p>
+
+| Verified Cameras | Decompiled C Functions | Avg. Clean Rate | Generations Cracked |
+| :---: | :---: | :---: | :---: |
+| **42** *(39 Lumix + 3 Leica)* | **380,000+** *(Ghidra 12.2 MN103S)* | **99.91%** | `encMode=1` (MT19937) · `encMode=2` (AES-128-CBC) · Raw 34B M4/3 |
 
 This repository gives camera owners, researchers, and tinkerers the tools to **inspect, decrypt, unpack, analyze, modify, repack, and re-sign** their own Panasonic Lumix firmware `.bin` files — including models that were never supported by PTool.
 
