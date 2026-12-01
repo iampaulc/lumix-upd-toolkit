@@ -84,7 +84,56 @@ export function parseOuterHeader(buf) {
   };
 }
 
+export function isLengthContainer(buf) {
+  return buf.length >= 0x100 && buf.subarray(0, 7).toString('ascii') === 'LENGTH=';
+}
+
+export function parseLengthSections(buf) {
+  const sections = [];
+  let pos = 0;
+  while (pos !== -1 && pos + 0x100 <= buf.length) {
+    const hit = buf.indexOf('LENGTH=', pos);
+    if (hit === -1) break;
+    const hdrBuf = buf.subarray(hit, hit + 0x100);
+    const line = hdrBuf.toString('ascii').split(/\r?\n/)[0].trim();
+    const lenMatch = line.match(/LENGTH=(\d+)/);
+    const sumMatch = line.match(/SUM=(\d+)/);
+    const verMatch = line.match(/VER=(\S+)/);
+    const dvrMatch = line.match(/DVR=(\S+)/);
+    const offMatch = line.match(/OFFSET=(\d+)/);
+    if (!lenMatch) {
+      pos = hit + 7;
+      continue;
+    }
+    const length = parseInt(lenMatch[1], 10);
+    // Header is padded with spaces up to the next 0x100-byte boundary
+    const dataOffset = (hit + 0x100) & ~0xff;
+    if (dataOffset + length > buf.length) break;
+    const expectedSum = sumMatch ? (parseInt(sumMatch[1], 10) >>> 0) : null;
+    let actualSum = 0;
+    for (let i = dataOffset; i < dataOffset + length; i++) {
+      actualSum = (actualSum + buf[i]) >>> 0;
+    }
+    sections.push({
+      index: sections.length,
+      headerOffset: hit,
+      dataOffset,
+      length,
+      version: verMatch ? verMatch[1] : null,
+      dvr: dvrMatch ? dvrMatch[1] : null,
+      flashOffset: offMatch ? parseInt(offMatch[1], 10) : 0,
+      expectedSum,
+      actualSum,
+      sumMatches: expectedSum === null ? null : actualSum === expectedSum,
+      headerLine: line,
+    });
+    pos = dataOffset + length;
+  }
+  return sections;
+}
+
 export function detect(buf) {
+  if (isLengthContainer(buf)) return true;
   if (buf.length < 0x2c0) return false;
   const kind = buf.readUInt32LE(0);
   if (kind !== 4 && kind !== 5 && kind !== 6 && kind !== 7 && kind !== 8) return false;
@@ -304,8 +353,24 @@ export function resealType6Sums(datBuf) {
 
 export function cmdInfo(filePath) {
   const buf = fs.readFileSync(filePath);
-  const hdr = parseOuterHeader(buf);
   const sha256 = sha256Hex(buf);
+  if (isLengthContainer(buf)) {
+    const sections = parseLengthSections(buf);
+    const allOk = sections.every(s => s.sumMatches !== false);
+    console.log('=== FUJIFILM LENGTH= (MILBEAUT / X-A & X-T100/T200) INSPECTOR ===');
+    console.log(`File                  : ${path.resolve(filePath)} (${buf.length} bytes / 0x${buf.length.toString(16)})`);
+    console.log(`Container Type        : ASCII LENGTH= (Plaintext multi-section + 32-bit byte sum)`);
+    console.log(`Version / DVR         : ${sections[0]?.version || 'unknown'} / DVR ${sections[0]?.dvr || 'n/a'}`);
+    console.log(`SHA-256 (file)        : ${sha256}`);
+    console.log(`Integrity Checksums   : ${sections.filter(s => s.sumMatches).length}/${sections.length} MATCH (${allOk ? 'OK' : 'FAIL'})`);
+    console.log(`Support Status        : FULL (Plaintext sections + simple 32-bit byte sum — CFW-FULL)`);
+    console.log(`Sections              : ${sections.length} found`);
+    for (const s of sections) {
+      console.log(`  [${String(s.index).padStart(2, '0')}] data=0x${s.dataOffset.toString(16).padStart(7, '0')}  size=0x${s.length.toString(16).padStart(7, '0')}  sum=${s.actualSum} (${s.sumMatches ? 'MATCH' : 'FAIL'})  ${s.headerLine}`);
+    }
+    return;
+  }
+  const hdr = parseOuterHeader(buf);
   console.log('=== FUJIFILM .DAT FIRMWARE INSPECTOR ===');
   console.log(`File                  : ${path.resolve(filePath)} (${buf.length} bytes / 0x${buf.length.toString(16)})`);
   console.log(`Container Type        : Type ${hdr.kind}${hdr.xp5SetupEnvelope ? ' (X-Processor 5 signed setup envelope)' : ''}`);
@@ -349,6 +414,25 @@ export function cmdDecrypt(inPath, outPath) {
 
 export function cmdUnpack(inPath, outDir) {
   const buf = fs.readFileSync(inPath);
+  if (isLengthContainer(buf)) {
+    const sections = parseLengthSections(buf);
+    fs.mkdirSync(outDir, { recursive: true });
+    const manifest = {
+      source: path.basename(inPath),
+      sha256: sha256Hex(buf),
+      kind: 'LENGTH=',
+      sections: [],
+    };
+    for (const s of sections) {
+      const file = `section_${String(s.index).padStart(2, '0')}_0x${s.dataOffset.toString(16)}.bin`;
+      fs.writeFileSync(path.join(outDir, file), buf.subarray(s.dataOffset, s.dataOffset + s.length));
+      manifest.sections.push({ ...s, file });
+      console.log(`  [${String(s.index).padStart(2, '0')}] ${file.padEnd(28)} size=0x${s.length.toString(16).padStart(7, '0')}  sum=${s.sumMatches ? 'MATCH' : 'FAIL'}`);
+    }
+    fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2));
+    console.log(`${sections.length} LENGTH= section(s) extracted to: ${path.resolve(outDir)}`);
+    return;
+  }
   const hdr = parseOuterHeader(buf);
   const streams = scanMethod4Streams(buf);
   fs.mkdirSync(outDir, { recursive: true });
