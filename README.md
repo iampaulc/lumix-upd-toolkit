@@ -1,12 +1,12 @@
 # open-camera-firmware
 
-**Universal, zero-dependency reverse-engineering & modding toolkit for Panasonic Lumix & Leica (rebadged Venus Engine) `UPD` camera firmwares (MN103S / AM33).**
+**Modular, zero-dependency reverse-engineering & modding toolkit for Panasonic Lumix, Leica (Venus Engine `UPD`), and Fujifilm (`.DAT`) camera firmwares.**
 
-| Verified Cameras | Decompiled C Functions | Avg. Clean Rate | Generations Supported |
+| Verified Cameras | Decompiled C Functions | Avg. Clean Rate | Brands & Generations Supported |
 | :---: | :---: | :---: | :---: |
-| **42** *(39 Lumix + 3 Leica)* | **380,000+** *(Ghidra 12.2 MN103S)* | **99.91%** | `encMode=1` (MT19937) · `encMode=2` (AES-128-CBC) · Raw 34B M4/3 · `encMode=3` *(read-only)* |
+| **42+** *(39 Lumix + 3 Leica + Fujifilm X/GFX)* | **380,000+** *(Ghidra 12.2)* | **99.91%** | Lumix/Leica `UPD` (`encMode=1/2/3`, Raw M4/3) · Fujifilm `.DAT` (Type 4/5/6/7/8) |
 
-**Navigation:** [Compatibility (42)](#verified-camera-compatibility-42-models) · [Partial `encMode=3`](#partial-support--encmode3-read-only-no-cfw) · [Quick Start](#quick-start) · [Crypto Specs](#how-panasonic-upd-mode-2-works)
+**Navigation:** [Lumix & Leica (42)](#verified-camera-compatibility-42-models) · [Partial `encMode=3`](#partial-support--encmode3-read-only-no-cfw) · [Fujifilm `.DAT`](#fujifilm-dat-compatibility-cfw-vs-read-only) · [Modular Architecture](#modular-architecture) · [Quick Start](#quick-start) · [Crypto Specs](#how-panasonic-upd-mode-2-works)
 
 ---
 
@@ -127,6 +127,34 @@ Any other 2008–2012 Panasonic Lumix or rebadged Leica camera using **`UPD\0`**
 If you own an `encMode=3` camera (or donor board) and can pull a raw **SPI NOR flash / NAND / bootloader dump** (e.g. via SOIC-8 clip + **CH341A** / Raspberry Pi SPI, or UART/JTAG service pads), open a GitHub Issue or PR with your camera model, hardware setup, and dump details so we can reverse-engineer the bootloader key schedule together.
 
 </details>
+
+---
+
+## Fujifilm `.DAT` Compatibility (CFW vs Read-Only)
+
+Fujifilm `.DAT` updates use whole-file/payload bit inversion (`XOR 0xFF`), **Method-4 LZSS** compressed streams with 32-bit or 64-bit inner headers (`base`, `initialized_size`, `entry`), and (on Type 6) five 32-bit `~sum` integrity words.
+
+| Generation / SoC | `.DAT` Type | Camera Models | Support Level | Capabilities |
+| :--- | :---: | :--- | :---: | :--- |
+| **EXR / EXR Pro / EXR II** | **Type 4 / 5** | X100, X10, X-S1, X-Pro1, X-E1, X100S, X20, X-M1, X-E2, XQ1, X-T1, X30, X100T, XQ2, X-T10, X-E2S, X70, XF1, X-A1/A2/A3/A10 | **CFW FULL** | `info`, `decrypt` (`XOR 0xFF`), `unpack` (Method-4), Ghidra ARM32 RE, surgical `recompress` |
+| **X-Processor Pro** | **Type 5 / 6** | X-Pro2, X-T2, X-T20, X100F, X-E3, X-H1, GFX 50S, GFX 50R | **CFW FULL** | `info`, `decrypt`, `unpack`, Ghidra RE, `recompress` + Type-6 `verify`/`reseal` |
+| **X-Processor 4** | **Type 6** *(no XP5 envelope)* | X-T3, X-T30, X-Pro3, X-T4, X100V, X-S10, X-E4, X-T30 II, GFX 100, GFX 100S | **CFW FULL** | `info`, `decrypt`, `unpack`, Ghidra ARM/AArch64 RE, `recompress` + 5x `~sum` `verify`/`reseal` |
+| **X-Processor 5 (Setup Envelope)** | **Type 6 XP5** (`0x274`) | Transitional XP5 updates | **READ-ONLY** | `info`, `decrypt`, `unpack`, Ghidra RE — signed setup envelope blocks CFW |
+| **X-Processor 5 / GFX Recent** | **Type 7 / 8** (`0x2bc`) | X-H2S, X-H2, X-T5, X-S20, X100VI, X-T50, X-M5, X-E5, X-T30 III, GFX100 II, GFX100RF | **READ-ONLY** | `info`, `decrypt`, `unpack` (64-bit AArch64 streams), Ghidra RE — **ECDSA P-256 DER** trailer (70–72 bytes) blocks CFW |
+
+---
+
+## Modular Architecture
+
+```text
+open-camera-firmware.mjs   # Main CLI entry point (auto-detects Leica -> Lumix -> Fujifilm)
+lumix_fw_tool.mjs          # Backward-compatible CLI shim -> open-camera-firmware.mjs
+lib/utils.mjs              # Shared crypto, entropy, and CLI helpers
+brands/
+├── lumix.mjs              # Panasonic Lumix UPD (encMode=1/2/3 + Legacy M4/3)
+├── leica.mjs              # Leica Panasonic-OEM UPD (D-LUX, V-LUX, C-LUX)
+└── fujifilm.mjs           # Fujifilm .DAT (Type 4/5/6/7/8, XOR 0xFF, Method-4 LZSS, Type-6 ~sum)
+```
 
 ---
 

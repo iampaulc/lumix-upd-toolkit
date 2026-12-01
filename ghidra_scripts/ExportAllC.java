@@ -34,9 +34,15 @@ public class ExportAllC extends GhidraScript {
             cOut.println();
             idxOut.println("# address\tsize\tname");
 
+            int idx = 0;
             FunctionIterator it = fm.getFunctions(true);
             while (it.hasNext() && !monitor.isCancelled()) {
                 Function f = it.next();
+                idx++;
+                if (idx % 250 == 0 || idx == total) {
+                    int pct = total > 0 ? (int)((idx * 100L) / total) : 100;
+                    println("[PROGRESS] " + idx + "/" + total + " (" + pct + "%)");
+                }
                 long size = f.getBody().getNumAddresses();
                 idxOut.println("0x" + f.getEntryPoint().toString() + "\t" + size + "\t" + f.getName());
 
