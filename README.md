@@ -1,6 +1,6 @@
 # lumix-upd-toolkit
 
-**Universal, zero-dependency reverse-engineering & modding toolkit for Panasonic Lumix `UPD` Mode 2 camera firmwares (MN103S / AM33 / Venus Engine).**
+**Universal, zero-dependency reverse-engineering & modding toolkit for Panasonic Lumix & Leica (rebadged Venus Engine) `UPD` camera firmwares (MN103S / AM33).**
 
 This repository gives camera owners, researchers, and tinkerers the tools to **inspect, decrypt, unpack, analyze, modify, repack, and re-sign** their own Panasonic Lumix firmware `.bin` files — including models that were never supported by PTool.
 
@@ -8,7 +8,7 @@ This repository gives camera owners, researchers, and tinkerers the tools to **i
 
 ---
 
-## Verified Camera Compatibility (27 Models)
+## Verified Camera Compatibility (30 Models)
 
 <details open>
 <summary><strong>Micro Four Thirds — M4/3 (9 models: <code>encMode=2</code> AES-128-CBC &amp; Raw 34-byte Framed)</strong></summary>
@@ -74,6 +74,17 @@ This repository gives camera owners, researchers, and tinkerers the tools to **i
 | **DMC-FX40 / DMC-FX48** | Venus Engine V (MN103S) | `FX40_110.bin` | 13 | `0x77900000` | **100% Bit-for-Bit** | [lumix-fx40-firmware-tools](https://github.com/iampaulc/lumix-fx40-firmware-tools) |
 | **DMC-FX550 / DMC-FX580** | Venus Engine V (MN103S) | `FX550110.bin` | 13 | `0x77900000` | **100% Bit-for-Bit** | [lumix-fx550-firmware-tools](https://github.com/iampaulc/lumix-fx550-firmware-tools) |
 | **DMC-ZX3 / DMC-ZR3** | Venus Engine HD II (MN103S) | `ZX3__V11.bin` | 15 | `0x77880000` | **100% Bit-for-Bit** | [lumix-zx3-firmware-tools](https://github.com/iampaulc/lumix-zx3-firmware-tools) |
+
+</details>
+
+<details>
+<summary><strong>Leica — Rebadged Venus Engine (3 models: <code>encMode=1</code> MT19937)</strong></summary>
+
+| Model | SoC / CPU | Firmware Tested | Partitions | SDRAM VMA (auto) | Roundtrip SHA-256 | Companion Repo |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Leica D-Lux 4** *(LX3)* | Venus Engine IV (MN103S) | `DLX4_220.bin` | 8 | `0x77be0000` | **100% Bit-for-Bit** | [lumix-dlux4-firmware-tools](https://github.com/iampaulc/lumix-dlux4-firmware-tools) |
+| **Leica D-Lux 5** *(LX5)* | Venus Engine FHD (MN103S) | `DL5__V20.bin` | 15 | `0x77880000` | **100% Bit-for-Bit** | [lumix-dlux5-firmware-tools](https://github.com/iampaulc/lumix-dlux5-firmware-tools) |
+| **Leica V-Lux 20** *(TZ10)* | Venus Engine HD II (MN103S) | `VL20_V20.bin` | 16 | `0x77880000` | **100% Bit-for-Bit** | [lumix-vlux20-firmware-tools](https://github.com/iampaulc/lumix-vlux20-firmware-tools) |
 
 </details>
 
