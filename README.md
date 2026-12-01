@@ -60,7 +60,7 @@ Any other Panasonic Lumix camera using **`UPD\0`** containers with `encMode = 1`
 #### Help Unlock `encMode = 3` (Hardware / Bootloader Dump Needed)
 Unlike `encMode = 1` and `encMode = 2`, the `.bin` update files alone do not expose the per-partition decryption keys, and the ECDSA P-256 signature blocks unauthenticated flashes. If you own an `encMode = 3` camera (or a donor/parts board) and have experience with hardware dumping:
 - **What helps**: a raw **SPI NOR flash / NAND / bootloader dump** (e.g. via an SOIC-8 clip + **CH341A** / Raspberry Pi SPI programmer, or UART/JTAG service pads) from a 2013+ Lumix body.
-- **How to contribute**: **do not upload copyrighted dumps directly in public PRs** — open a GitHub Issue describing the model and hardware setup so we can coordinate reverse-engineering the bootloader key schedule.
+- **How to contribute**: open a GitHub Issue or PR with your camera model, hardware setup, and dump details so we can reverse-engineer the bootloader key schedule together.
 
 ---
 
