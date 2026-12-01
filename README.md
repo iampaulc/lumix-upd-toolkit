@@ -4,7 +4,7 @@
 
 | Verified Cameras | Companion Repos | Decompiled C Functions | Brands & Formats Supported |
 | :---: | :---: | :---: | :---: |
-| **98** *(43 Lumix + 3 Leica + 52 Fujifilm)* | **83+ live** *(42 Lumix/Leica + 41 Fujifilm)* | **1,000,000+** *(Ghidra 12.2)* | Lumix/Leica `UPD` (`encMode=1/2/3`, Raw M4/3) · Fujifilm `.DAT` (Type 4/5/6/7/8 + `LENGTH=`) |
+| **98** *(43 Lumix + 3 Leica + 52 Fujifilm)* | **87** *(42 Lumix/Leica + 45 Fujifilm)* | **1,000,000+** *(Ghidra 12.2)* | Lumix/Leica `UPD` (`encMode=1/2/3`, Raw M4/3) · Fujifilm `.DAT` (Type 4/5/6/7/8 + `LENGTH=`) |
 
 **Navigation:** [Panasonic Lumix (43)](#panasonic-lumix-39-cfw-full--4-read-only) · [Leica (3)](#leica-3-cfw-full) · [Fujifilm (52)](#fujifilm-26-cfw-full--19-read-only--7-plaintext-length) · [Architecture](#modular-architecture) · [Quick Start](#quick-start) · [Crypto Specs](#how-panasonic-upd-mode-2-works)
 
@@ -166,10 +166,10 @@ If you own an `encMode=3` camera (or donor board) and can pull a raw **SPI NOR f
 | **X100T** | EXR Processor II | `FPUPDATE.DAT` (v1.17) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-x100t-firmware-tools](https://github.com/iampaulc/fujifilm-x100t-firmware-tools) |
 | **X20** | EXR Processor II | `FPUPDATE.DAT` (v1.03) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-x20-firmware-tools](https://github.com/iampaulc/fujifilm-x20-firmware-tools) |
 | **X30** | EXR Processor II | `FPUPDATE.DAT` (v1.03) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-x30-firmware-tools](https://github.com/iampaulc/fujifilm-x30-firmware-tools) |
-| **X70** | EXR Processor II | `FPUPDATE.DAT` (v1.16) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
-| **XF1** | other | `FPUPDATE.DAT` (v1.01) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
-| **XQ1** | EXR Processor II | `FPUPDATE.DAT` (v1.33) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
-| **XQ2** | EXR Processor II | `FPUPDATE.DAT` (v1.01) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | *Pending* |
+| **X70** | EXR Processor II | `FPUPDATE.DAT` (v1.16) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-x70-firmware-tools](https://github.com/iampaulc/fujifilm-x70-firmware-tools) |
+| **XF1** | other | `FPUPDATE.DAT` (v1.01) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-xf1-firmware-tools](https://github.com/iampaulc/fujifilm-xf1-firmware-tools) |
+| **XQ1** | EXR Processor II | `FPUPDATE.DAT` (v1.33) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-xq1-firmware-tools](https://github.com/iampaulc/fujifilm-xq1-firmware-tools) |
+| **XQ2** | EXR Processor II | `FPUPDATE.DAT` (v1.01) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-xq2-firmware-tools](https://github.com/iampaulc/fujifilm-xq2-firmware-tools) |
 
 </details>
 
