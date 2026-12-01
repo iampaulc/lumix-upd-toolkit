@@ -33,6 +33,19 @@ This repository gives camera owners, researchers, and tinkerers the tools to **i
 
 Any other Panasonic Lumix camera using **`UPD\0`** containers with `encMode = 1` and `hashMode = 2` (2008–2012+ Venus Engine IV / V / HD / HD II era — e.g. TZ7, TZ8, TZ10, FZ38, LX3, LX5, FT1/FT2, etc.) is a prime candidate. Pull requests adding newly tested models to the table above are welcome!
 
+### Partial Support — Newer `encMode = 3 / hashMode = 3` Containers (Read-Only, NO CFW)
+
+> [!WARNING]
+> **Partial progress only — Custom Firmware (CFW) / flashing is NOT possible on `encMode = 3` models.**
+> `lumix_fw_tool.mjs` (`info` and `unpack`) can now verify the outer CRC-32 and parse/extract the unencrypted `encMode = 3` container header (`"panasonic"` @ `0x200`, 64-byte ECDSA P-256 signature @ `0x220`, inner `UPD\0` @ `0x2A0`, and 92-byte partition table @ `0x2EC`).
+> However, all code partitions (`flg = 3`, e.g. `boot`, `loader1..3`, `program`, `postboot1..5`, `osdover`, `osddata`) remain **individually encrypted** and the container is protected by an **ECDSA P-256 digital signature**, so modifying, repacking, or flashing custom firmware is **not supported**.
+
+| Model | Firmware Tested | Format | Partitions | Support Level |
+| :--- | :--- | :--- | :--- | :--- |
+| **DMC-LF1** | `LF1__V12.bin` | `encMode=3 / hashMode=3` | 24 (8 plain/sparse, 16 encrypted) | **Partial (Read-only `info`/`unpack` — NO CFW)** |
+| **DMC-ZS60 / DMC-TZ80 / TZ81 / TZ82** | `ZS60_V12.bin` | `encMode=3 / hashMode=3` | 22 (4 plain/sparse, 18 encrypted) | **Partial (Read-only `info`/`unpack` — NO CFW)** |
+| **DMC-SZ9** | `SZ9__V13.bin` | `encMode=3 / hashMode=3` | 26 (5 plain/sparse, 21 encrypted) | **Partial (Read-only `info`/`unpack` — NO CFW)** |
+
 ---
 
 ## How Panasonic `UPD` Mode 2 Works

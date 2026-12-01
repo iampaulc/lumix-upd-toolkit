@@ -131,8 +131,39 @@ function parseUpdHeader(buf) {
   };
 }
 
+function isEnc3Container(buf, info) {
+  return (
+    info.encMode === 3 &&
+    buf.length >= info.payloadOffset + 0x100 &&
+    buf.subarray(info.payloadOffset, info.payloadOffset + 9).toString('ascii') === 'panasonic' &&
+    buf.subarray(info.payloadOffset + 0xa0, info.payloadOffset + 0xa4).toString('ascii') === 'UPD\0'
+  );
+}
+
 function parsePartitions(plain) {
   const info = parseUpdHeader(plain);
+  if (isEnc3Container(plain, info)) {
+    const count = plain.readUInt32LE(info.payloadOffset + 0xe8); // 0x2e8
+    if (count === 0 || count > 64) {
+      throw new Error(`Unexpected encMode=3 partition count (${count}) at 0x${(info.payloadOffset + 0xe8).toString(16)}.`);
+    }
+    const parts = [];
+    for (let i = 0; i < count; i++) {
+      const base = info.payloadOffset + 0xec + i * 0x5c; // 0x2ec + i * 92
+      const nameRaw = plain.subarray(base, base + 12);
+      const z = nameRaw.indexOf(0);
+      const name = nameRaw.subarray(0, z === -1 ? 12 : z).toString('ascii');
+      const relOff = plain.readUInt32LE(base + 12);
+      const size = plain.readUInt32LE(base + 16);
+      const flashAddr = plain.readUInt32LE(base + 20);
+      const flags = plain.readUInt32LE(base + 24);
+      const digestHex = plain.subarray(base + 28, base + 76).toString('hex');
+      const fileOff = info.payloadOffset + relOff;
+      parts.push({ index: i, name, relOff, fileOff, size, flashAddr, flags, digestHex, enc3: true });
+    }
+    return parts;
+  }
+
   const ptBase = info.payloadOffset + 0x200; // typically 0x400
   const count = plain.readUInt32LE(ptBase);
   if (count === 0 || count > 64) {
@@ -174,7 +205,8 @@ function cmdInfo(filePath) {
   const info = parseUpdHeader(buf);
   const sha256 = crypto.createHash('sha256').update(buf).digest('hex');
   const payload = buf.subarray(info.payloadOffset, info.payloadOffset + info.payloadLength);
-  const crc32 = (zlib.crc32(payload) >>> 0).toString(16).padStart(8, '0');
+  const crc32Num = zlib.crc32(payload) >>> 0;
+  const crc32 = crc32Num.toString(16).padStart(8, '0');
   const entropy = shannonEntropy(payload);
   console.log('=== PANASONIC LUMIX UNIVERSAL UPD INSPECTOR ===');
   console.log(`File                  : ${path.resolve(filePath)} (${buf.length} bytes / 0x${buf.length.toString(16)})`);
@@ -182,10 +214,24 @@ function cmdInfo(filePath) {
   console.log(`Firmware Version BCD  : v${info.fwVersionStr} (0x${info.fwVersionBcd.toString(16).padStart(4, '0')})`);
   console.log(`Format / Enc / Hash   : ${info.formatVerHex} / encMode=${info.encMode} / hashMode=${info.hashMode}`);
   console.log(`Payload Range         : 0x${info.payloadOffset.toString(16)} .. +0x${info.payloadLength.toString(16)}`);
-  console.log(`Expected MD5 (@0x040) : ${info.md5Expected}`);
-  console.log(`SHA-256 (file)        : ${sha256}`);
-  console.log(`CRC-32 (payload)      : 0x${crc32}`);
-  console.log(`Entropy (payload)     : ${entropy.toFixed(4)} bits/byte (${entropy > 7.9 ? 'ENCRYPTED' : 'DECRYPTED/PLAIN'})`);
+  if (isEnc3Container(buf, info)) {
+    const hdrCrc32 = buf.readUInt32LE(0x40);
+    const sigHex = buf.subarray(info.payloadOffset + 0x20, info.payloadOffset + 0x60).toString('hex');
+    const parts = parsePartitions(buf);
+    const encCount = parts.filter(p => p.flags === 3).length;
+    const plainCount = parts.length - encCount;
+    console.log(`Header CRC-32 (@0x040): 0x${hdrCrc32.toString(16).padStart(8, '0')} (${hdrCrc32 === crc32Num ? 'MATCH' : 'MISMATCH'})`);
+    console.log(`SHA-256 (file)        : ${sha256}`);
+    console.log(`CRC-32 (payload)      : 0x${crc32}`);
+    console.log(`ECDSA P-256 (@0x220)  : ${sigHex.slice(0, 64)}... (64 bytes)`);
+    console.log(`Partitions (encMode=3): ${parts.length} total (${plainCount} plain/sparse [flg=2], ${encCount} encrypted [flg=3])`);
+    console.log(`Support Status        : PARTIAL (container & partition table readable/unpackable; flg=3 code partitions remain individually encrypted + ECDSA signed — NO CFW / flashing possible)`);
+  } else {
+    console.log(`Expected MD5 (@0x040) : ${info.md5Expected}`);
+    console.log(`SHA-256 (file)        : ${sha256}`);
+    console.log(`CRC-32 (payload)      : 0x${crc32}`);
+    console.log(`Entropy (payload)     : ${entropy.toFixed(4)} bits/byte (${entropy > 7.9 ? 'ENCRYPTED' : 'DECRYPTED/PLAIN'})`);
+  }
 }
 
 function cmdDecrypt(inPath, outPath, keyHex) {
@@ -293,6 +339,7 @@ function cmdEncrypt(inPlainPath, outEncPath, newVerStr, newRevStr, keyHex) {
 function cmdUnpack(inPlainPath, outDir) {
   const plain = fs.readFileSync(inPlainPath);
   const parts = parsePartitions(plain);
+  const isEnc3 = parts.length > 0 && parts[0].enc3 === true;
   fs.mkdirSync(outDir, { recursive: true });
   const manifest = [];
 
@@ -301,18 +348,28 @@ function cmdUnpack(inPlainPath, outDir) {
     if (p.size > 0) {
       fs.writeFileSync(path.join(outDir, outFile), plain.subarray(p.fileOff, p.fileOff + p.size));
     }
-    manifest.push({
+    const entry = {
       index: p.index,
       name: p.name,
       fileOffsetHex: '0x' + p.fileOff.toString(16),
       size: p.size,
       flashAddrHex: '0x' + p.flashAddr.toString(16).padStart(8, '0'),
       file: p.size > 0 ? outFile : null,
-    });
-    console.log(`  [${String(p.index).padStart(2, '0')}] ${p.name.padEnd(11)} offset=0x${p.fileOff.toString(16).padStart(6, '0')}  size=0x${p.size.toString(16).padStart(6, '0')}  flash=0x${p.flashAddr.toString(16).padStart(8, '0')}`);
+    };
+    if (isEnc3) {
+      entry.flags = p.flags;
+      entry.encrypted = p.flags === 3;
+      entry.digestHex = p.digestHex;
+    }
+    manifest.push(entry);
+    const extra = isEnc3 ? `  flg=${p.flags} (${p.flags === 3 ? 'ENCRYPTED' : 'PLAIN/SPARSE'})` : '';
+    console.log(`  [${String(p.index).padStart(2, '0')}] ${p.name.padEnd(11)} offset=0x${p.fileOff.toString(16).padStart(7, '0')}  size=0x${p.size.toString(16).padStart(7, '0')}  flash=0x${p.flashAddr.toString(16).padStart(8, '0')}${extra}`);
   }
   fs.writeFileSync(path.join(outDir, 'partitions.json'), JSON.stringify(manifest, null, 2));
   console.log(`${parts.length} partitions extracted to: ${path.resolve(outDir)}`);
+  if (isEnc3) {
+    console.log('NOTE (encMode=3 PARTIAL SUPPORT): Only the container & partition table are unencrypted. Partitions with flg=3 remain individually encrypted and the image is ECDSA P-256 signed (no CFW/flashing possible).');
+  }
 }
 
 function cmdRepack(basePlainPath, partsDir, outPlainPath) {
