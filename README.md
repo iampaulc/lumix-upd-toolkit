@@ -35,6 +35,10 @@ This repository gives camera owners, researchers, and tinkerers the tools to **i
 | **DMC-GF3** *(M4/3 `encMode=2`)* | Venus Engine FHD (MN103S) | `GF3__V12.bin` | 2 | `0x40000000` | **100% Bit-for-Bit (AES-128-CBC)** | [lumix-gf3-firmware-tools](https://github.com/iampaulc/lumix-gf3-firmware-tools) |
 | **DMC-G3** *(M4/3 `encMode=2`)* | Venus Engine FHD (MN103S) | `G3___V12.bin` | 2 | `0x40000000` | **100% Bit-for-Bit (AES-128-CBC)** | [lumix-g3-firmware-tools](https://github.com/iampaulc/lumix-g3-firmware-tools) |
 | **DMC-GX1** *(M4/3 `encMode=2`)* | Venus Engine FHD (MN103S) | `GX1__V11.bin` | 2 | `0x40000000` | **100% Bit-for-Bit (AES-128-CBC)** | [lumix-gx1-firmware-tools](https://github.com/iampaulc/lumix-gx1-firmware-tools) |
+| **DMC-G1** *(M4/3 Raw Plaintext)* | Venus Engine HD (MN103S) | `G1___150.bin` | 1 | `0x40000000` | **Plaintext (34-byte framed)** | [lumix-g1-firmware-tools](https://github.com/iampaulc/lumix-g1-firmware-tools) |
+| **DMC-G2** *(M4/3 Raw Plaintext)* | Venus Engine HD II (MN103S) | `G2___V11.bin` | 1 | `0x40000000` | **Plaintext (34-byte framed)** | [lumix-g2-firmware-tools](https://github.com/iampaulc/lumix-g2-firmware-tools) |
+| **DMC-GF1** *(M4/3 Raw Plaintext)* | Venus Engine HD (MN103S) | `GF1__122.bin` | 1 | `0x40000000` | **Plaintext (34-byte framed)** | [lumix-gf1-firmware-tools](https://github.com/iampaulc/lumix-gf1-firmware-tools) |
+| **DMC-GH1** *(M4/3 Raw Plaintext)* | Venus Engine HD (MN103S) | `GH1__132.bin` | 1 | `0x40000000` | **Plaintext (34-byte framed)** | [lumix-gh1-firmware-tools](https://github.com/iampaulc/lumix-gh1-firmware-tools) |
 
 Any other Panasonic Lumix camera using **`UPD\0`** containers with `encMode = 1` and `hashMode = 2` (2008–2012+ Venus Engine IV / V / HD / HD II era — e.g. TZ7, TZ8, TZ10, FZ38, LX3, LX5, FT1/FT2, etc.) is a prime candidate. Pull requests adding newly tested models to the table above are welcome!
 
