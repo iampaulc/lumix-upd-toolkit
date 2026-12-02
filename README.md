@@ -10,6 +10,8 @@
 
 ---
 
+> **Decrypted firmwares, extracted partitions/streams, and Ghidra C decompilations are included directly in each companion repository** — ready to inspect, modify, repack, and re-sign (for all `CFW-FULL` models).
+
 <details>
 <summary><strong>Glossary &amp; Support Levels (What do <code>CFW-FULL</code>, <code>Read-Only</code>, <code>encMode</code>, <code>VMA</code> mean?)</strong></summary>
 
