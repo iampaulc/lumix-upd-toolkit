@@ -156,13 +156,14 @@ If you own an `encMode=3` camera (or donor board) and can pull a raw **SPI NOR f
 
 </details>
 
-### Fujifilm (26 CFW-FULL + 19 Read-Only + 7 Plaintext `LENGTH=`)
+### Fujifilm (27 CFW-FULL + 19 Read-Only + 7 Plaintext `LENGTH=`)
 
 <details>
-<summary><strong>CFW-FULL — Type 4 / 5 / 6 (26 verified models: <code>XOR 0xFF</code> + Method-4 LZSS)</strong></summary>
+<summary><strong>CFW-FULL — Type 3 / 4 / 5 / 6 (27 verified models: <code>XOR 0xFF</code> + Method-4 LZSS / Type 3 Raw)</strong></summary>
 
 | Model | Processor | Firmware Tested | Type | Streams | Verification | Companion Repo |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- |
+| **FinePix REAL 3D W3** | FinePix | `FPUPDATE.DAT` (v1.21) | Type 3 | 1 (ARM32 (32-bit)) | XOR 0xFF (Raw) | [fujifilm-real-3d-w3-firmware-tools](https://github.com/iampaulc/fujifilm-real-3d-w3-firmware-tools) |
 | **GFX 50R** | GFX/Other | `GXUP0002.DAT` (v3.17) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-gfx-50r-firmware-tools](https://github.com/iampaulc/fujifilm-gfx-50r-firmware-tools) |
 | **GFX 50S** | GFX/Other | `GXUP0001.DAT` (v4.82) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-gfx-50s-firmware-tools](https://github.com/iampaulc/fujifilm-gfx-50s-firmware-tools) |
 | **X-A1** | other | `FWUP0003.DAT` (v1.80) | Type 4 | 2 (ARM32 (32-bit)) | XOR 0xFF + Method-4 | [fujifilm-x-a1-firmware-tools](https://github.com/iampaulc/fujifilm-x-a1-firmware-tools) |
