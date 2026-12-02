@@ -41,7 +41,9 @@ export function parseOuterHeader(buf) {
   const kind = buf.readUInt32LE(0);
   let payloadOffset;
   let xp5SetupEnvelope = false;
-  if (kind === 4) {
+  if (kind === 3) {
+    payloadOffset = 0x240;
+  } else if (kind === 4) {
     payloadOffset = 0x25c;
   } else if (kind === 5) {
     payloadOffset = 0x268;
@@ -136,7 +138,7 @@ export function detect(buf) {
   if (isLengthContainer(buf)) return true;
   if (buf.length < 0x2c0) return false;
   const kind = buf.readUInt32LE(0);
-  if (kind !== 4 && kind !== 5 && kind !== 6 && kind !== 7 && kind !== 8) return false;
+  if (kind < 3 || kind > 8) return false;
   // Sanity check: version words should be reasonable small integers (e.g. 0..99)
   const maj = buf.readUInt32LE(0x204);
   const min = buf.readUInt32LE(0x208);
@@ -434,8 +436,25 @@ export function cmdUnpack(inPath, outDir) {
     return;
   }
   const hdr = parseOuterHeader(buf);
-  const streams = scanMethod4Streams(buf);
   fs.mkdirSync(outDir, { recursive: true });
+
+  if (hdr.kind === 3) {
+    const dec = Buffer.from(buf.subarray(hdr.payloadOffset));
+    for (let i = 0; i < dec.length; i++) dec[i] ^= 0xff;
+    fs.writeFileSync(path.join(outDir, 'payload_decrypted.bin'), dec);
+    fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify({
+      source: path.basename(inPath),
+      sha256: sha256Hex(buf),
+      kind: hdr.kind,
+      version: `${hdr.versionMajor}.${String(hdr.versionMinor).padStart(2, '0')}`,
+      payloadOffsetHex: '0x' + hdr.payloadOffset.toString(16),
+      decryptedSize: dec.length,
+    }, null, 2));
+    console.log(`Type 3 XOR 0xFF payload (${dec.length} bytes) extracted to: ${path.resolve(outDir)}`);
+    return;
+  }
+
+  const streams = scanMethod4Streams(buf);
 
   const manifest = {
     source: path.basename(inPath),
