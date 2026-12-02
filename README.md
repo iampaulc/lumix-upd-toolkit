@@ -1,12 +1,12 @@
 # open-camera-firmware
 
-**Modular, zero-dependency reverse-engineering & modding toolkit for Panasonic Lumix, Leica (Venus Engine `UPD`), and Fujifilm (`.DAT`) camera firmwares.**
+**Modular, zero-dependency reverse-engineering & modding toolkit for Panasonic Lumix, Leica (Venus Engine `UPD`), Fujifilm (`.DAT`), and Nikon (`.bin` XOR/`nkpack`) camera firmwares.**
 
 | Verified Cameras | Companion Repos | Decompiled C Functions | Brands & Formats Supported |
 | :---: | :---: | :---: | :---: |
-| **102** *(47 Lumix + 3 Leica + 53 Fujifilm)* | **99** *(46 Lumix/Leica + 52 Fujifilm)* | **1,000,000+** *(Ghidra 12.2)* | Lumix/Leica `UPD` (`encMode=1/2/3`, Raw M4/3) · Fujifilm `.DAT` (Type 3/4/5/6/7/8 + `LENGTH=`) |
+| **125** *(47 Lumix + 3 Leica + 53 Fujifilm + 23 Nikon)* | **122** *(46 Lumix/Leica + 52 Fujifilm + 23 Nikon)* | **1,000,000+** *(Ghidra 12.2)* | Lumix/Leica `UPD` (`encMode=1/2/3`, Raw M4/3) · Fujifilm `.DAT` (Type 3/4/5/6/7/8 + `LENGTH=`) · Nikon `.bin` (XOR + `nkpack`) |
 
-**Navigation:** [Panasonic Lumix (47)](#panasonic-lumix-43-cfw-full--4-read-only) · [Leica (3)](#leica-3-cfw-full) · [Fujifilm (52)](#fujifilm-26-cfw-full--19-read-only--7-plaintext-length) · [Architecture](#modular-architecture) · [Quick Start](#quick-start) · [Crypto Specs](#how-panasonic-upd-mode-2-works)
+**Navigation:** [Panasonic Lumix (47)](#panasonic-lumix-43-cfw-full--4-read-only) · [Leica (3)](#leica-3-cfw-full) · [Fujifilm (52)](#fujifilm-26-cfw-full--19-read-only--7-plaintext-length) · [Nikon (23)](#nikon-23-cfw-full) · [Architecture](#modular-architecture) · [Quick Start](#quick-start) · [Crypto Specs](#how-panasonic-upd-mode-2-works)
 
 ---
 
@@ -29,7 +29,7 @@
 
 ---
 
-## Verified Camera Compatibility (102 Models)
+## Verified Camera Compatibility (125 Models)
 
 ### Panasonic Lumix (43 CFW-FULL + 4 Read-Only)
 
@@ -239,16 +239,54 @@ These Bayer-sensor Fujifilm bodies use a multi-section plaintext container with 
 
 ---
 
+### Nikon (23 CFW-FULL)
+
+<details>
+<summary><strong>Nikon DSLR &amp; COOLPIX A — XOR + <code>nkpack</code> Container (23 verified CFW-FULL models)</strong></summary>
+
+All 23 Nikon models below use the XOR-encrypted `nkpack` container format, with full `info` / `decrypt` / `unpack` / `repack` / `encrypt` support and **100% Bit-for-Bit** roundtrip verification.
+
+| Model | Support Level | Roundtrip SHA-256 | Companion Repo |
+| :--- | :--- | :--- | :--- |
+| **COOLPIX A** | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-a-firmware-tools](https://github.com/iampaulc/nikon-a-firmware-tools) |
+| **D300S** | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d300s-firmware-tools](https://github.com/iampaulc/nikon-d300s-firmware-tools) |
+| **D3100** | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d3100-firmware-tools](https://github.com/iampaulc/nikon-d3100-firmware-tools) |
+| **D3200** | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d3200-firmware-tools](https://github.com/iampaulc/nikon-d3200-firmware-tools) |
+| **D3300** | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d3300-firmware-tools](https://github.com/iampaulc/nikon-d3300-firmware-tools) |
+| **D3S** | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d3s-firmware-tools](https://github.com/iampaulc/nikon-d3s-firmware-tools) |
+| **D4** | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d4-firmware-tools](https://github.com/iampaulc/nikon-d4-firmware-tools) |
+| **D4S** | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d4s-firmware-tools](https://github.com/iampaulc/nikon-d4s-firmware-tools) |
+| **D5000** | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d5000-firmware-tools](https://github.com/iampaulc/nikon-d5000-firmware-tools) |
+| **D5100** | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d5100-firmware-tools](https://github.com/iampaulc/nikon-d5100-firmware-tools) |
+| **D5200** | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d5200-firmware-tools](https://github.com/iampaulc/nikon-d5200-firmware-tools) |
+| **D5300** | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d5300-firmware-tools](https://github.com/iampaulc/nikon-d5300-firmware-tools) |
+| **D5500** | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d5500-firmware-tools](https://github.com/iampaulc/nikon-d5500-firmware-tools) |
+| **D600** | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d600-firmware-tools](https://github.com/iampaulc/nikon-d600-firmware-tools) |
+| **D610** | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d610-firmware-tools](https://github.com/iampaulc/nikon-d610-firmware-tools) |
+| **D7000** | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d7000-firmware-tools](https://github.com/iampaulc/nikon-d7000-firmware-tools) |
+| **D7200** | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d7200-firmware-tools](https://github.com/iampaulc/nikon-d7200-firmware-tools) |
+| **D750** | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d750-firmware-tools](https://github.com/iampaulc/nikon-d750-firmware-tools) |
+| **D800** | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d800-firmware-tools](https://github.com/iampaulc/nikon-d800-firmware-tools) |
+| **D800E** | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d800e-firmware-tools](https://github.com/iampaulc/nikon-d800e-firmware-tools) |
+| **D810** | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d810-firmware-tools](https://github.com/iampaulc/nikon-d810-firmware-tools) |
+| **D810A** | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d810a-firmware-tools](https://github.com/iampaulc/nikon-d810a-firmware-tools) |
+| **Df** | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-df-firmware-tools](https://github.com/iampaulc/nikon-df-firmware-tools) |
+
+</details>
+
+---
+
 ## Modular Architecture
 
 ```text
-open-camera-firmware.mjs   # Main CLI entry point (auto-detects Leica -> Lumix -> Fujifilm)
+open-camera-firmware.mjs   # Main CLI entry point (auto-detects Leica -> Lumix -> Fujifilm -> Nikon)
 lumix_fw_tool.mjs          # Backward-compatible CLI shim -> open-camera-firmware.mjs
 lib/utils.mjs              # Shared crypto, entropy, and CLI helpers
 brands/
 ├── lumix.mjs              # Panasonic Lumix UPD (encMode=1/2/3 + Legacy M4/3)
 ├── leica.mjs              # Leica Panasonic-OEM UPD (D-LUX, V-LUX, C-LUX)
-└── fujifilm.mjs           # Fujifilm .DAT (Type 4/5/6/7/8, XOR 0xFF, Method-4 LZSS, Type-6 ~sum, ASCII LENGTH=)
+├── fujifilm.mjs           # Fujifilm .DAT (Type 4/5/6/7/8, XOR 0xFF, Method-4 LZSS, Type-6 ~sum, ASCII LENGTH=)
+└── nikon.mjs              # Nikon .bin (XOR + nkpack container)
 ```
 
 ---

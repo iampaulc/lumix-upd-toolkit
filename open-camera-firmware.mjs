@@ -13,10 +13,11 @@ import { getFlag } from './lib/utils.mjs';
 import * as lumix from './brands/lumix.mjs';
 import * as leica from './brands/leica.mjs';
 import * as fujifilm from './brands/fujifilm.mjs';
+import * as nikon from './brands/nikon.mjs';
 
-const BRANDS = { lumix, leica, fujifilm };
+const BRANDS = { lumix, leica, fujifilm, nikon };
 // Detection order: Leica before Lumix (Leica uses UPD\0 with Leica model IDs)
-const DETECT_ORDER = [leica, lumix, fujifilm];
+const DETECT_ORDER = [leica, lumix, fujifilm, nikon];
 
 function detectBrand(filePath, explicitBrand) {
   if (explicitBrand) {
