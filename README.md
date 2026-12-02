@@ -10,8 +10,6 @@
 
 ---
 
-> **No proprietary firmware binaries are hosted in this repository.** Bring your own official `.bin` or `.DAT` update file downloaded from the manufacturer's support site.
-
 <details>
 <summary><strong>Glossary &amp; Support Levels (What do <code>CFW-FULL</code>, <code>Read-Only</code>, <code>encMode</code>, <code>VMA</code> mean?)</strong></summary>
 
