@@ -220,15 +220,15 @@ If you own an `encMode=3` camera (or donor board) and can pull a raw **SPI NOR f
 
 These Bayer-sensor Fujifilm bodies use a multi-section plaintext container with `0x100`-aligned `LENGTH=...` / `CHECKSUM=...` ASCII headers and 32-bit byte-sum verification (fully supported by `open-camera-firmware.mjs info` and `unpack`).
 
-| Model | Firmware Tested | Container Format | Checksum | Support Level |
-| :--- | :--- | :--- | :--- | :--- |
-| **X-A3** | `FWUP0011.DAT` | ASCII `LENGTH=` (5 sections) | 32-bit byte-sum (5/5 MATCH) | `info` / `unpack` |
-| **X-A5** | `FWUP0016.DAT` | ASCII `LENGTH=` | 32-bit byte-sum | `info` / `unpack` |
-| **X-A7** | `FWUP0022.DAT` | ASCII `LENGTH=` | 32-bit byte-sum | `info` / `unpack` |
-| **X-A10** | `FWUP0012.DAT` | ASCII `LENGTH=` | 32-bit byte-sum | `info` / `unpack` |
-| **X-A20** | `FWUP0017.DAT` | ASCII `LENGTH=` | 32-bit byte-sum | `info` / `unpack` |
-| **X-T100** | `FWUP0018.DAT` | ASCII `LENGTH=` | 32-bit byte-sum | `info` / `unpack` |
-| **X-T200** | `FWUP0023.DAT` | ASCII `LENGTH=` | 32-bit byte-sum | `info` / `unpack` |
+| Model | Firmware Tested | Container Format | Checksum | Support Level | Companion Repo |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **X-A3** | `FWUP0011.DAT` | ASCII `LENGTH=` (5 sections) | 32-bit byte-sum (5/5 MATCH) | `info` / `unpack` | [fujifilm-x-a3-firmware-tools](https://github.com/iampaulc/fujifilm-x-a3-firmware-tools) |
+| **X-A5** | `FWUP0016.DAT` | ASCII `LENGTH=` | 32-bit byte-sum | `info` / `unpack` | [fujifilm-x-a5-firmware-tools](https://github.com/iampaulc/fujifilm-x-a5-firmware-tools) |
+| **X-A7** | `FWUP0022.DAT` | ASCII `LENGTH=` | 32-bit byte-sum | `info` / `unpack` | [fujifilm-x-a7-firmware-tools](https://github.com/iampaulc/fujifilm-x-a7-firmware-tools) |
+| **X-A10** | `FWUP0012.DAT` | ASCII `LENGTH=` | 32-bit byte-sum | `info` / `unpack` | [fujifilm-x-a10-firmware-tools](https://github.com/iampaulc/fujifilm-x-a10-firmware-tools) |
+| **X-A20** | `FWUP0017.DAT` | ASCII `LENGTH=` | 32-bit byte-sum | `info` / `unpack` | [fujifilm-x-a20-firmware-tools](https://github.com/iampaulc/fujifilm-x-a20-firmware-tools) |
+| **X-T100** | `FWUP0018.DAT` | ASCII `LENGTH=` | 32-bit byte-sum | `info` / `unpack` | [fujifilm-x-t100-firmware-tools](https://github.com/iampaulc/fujifilm-x-t100-firmware-tools) |
+| **X-T200** | `FWUP0023.DAT` | ASCII `LENGTH=` | 32-bit byte-sum | `info` / `unpack` | [fujifilm-x-t200-firmware-tools](https://github.com/iampaulc/fujifilm-x-t200-firmware-tools) |
 
 </details>
 
