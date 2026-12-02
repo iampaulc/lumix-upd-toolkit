@@ -4,7 +4,7 @@
 
 | Verified Cameras | Companion Repos | Decompiled C Functions | Brands & Formats Supported |
 | :---: | :---: | :---: | :---: |
-| **102** *(47 Lumix + 3 Leica + 52 Fujifilm)* | **98** *(46 Lumix/Leica + 52 Fujifilm)* | **1,000,000+** *(Ghidra 12.2)* | Lumix/Leica `UPD` (`encMode=1/2/3`, Raw M4/3) · Fujifilm `.DAT` (Type 4/5/6/7/8 + `LENGTH=`) |
+| **102** *(47 Lumix + 3 Leica + 53 Fujifilm)* | **99** *(46 Lumix/Leica + 52 Fujifilm)* | **1,000,000+** *(Ghidra 12.2)* | Lumix/Leica `UPD` (`encMode=1/2/3`, Raw M4/3) · Fujifilm `.DAT` (Type 3/4/5/6/7/8 + `LENGTH=`) |
 
 **Navigation:** [Panasonic Lumix (47)](#panasonic-lumix-43-cfw-full--4-read-only) · [Leica (3)](#leica-3-cfw-full) · [Fujifilm (52)](#fujifilm-26-cfw-full--19-read-only--7-plaintext-length) · [Architecture](#modular-architecture) · [Quick Start](#quick-start) · [Crypto Specs](#how-panasonic-upd-mode-2-works)
 
