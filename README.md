@@ -280,7 +280,6 @@ All 23 Nikon models below use the XOR-encrypted `nkpack` container format, with 
 
 ```text
 open-camera-firmware.mjs   # Main CLI entry point (auto-detects Leica -> Lumix -> Fujifilm -> Nikon)
-lumix_fw_tool.mjs          # Backward-compatible CLI shim -> open-camera-firmware.mjs
 lib/utils.mjs              # Shared crypto, entropy, and CLI helpers
 brands/
 ├── lumix.mjs              # Panasonic Lumix UPD (encMode=1/2/3 + Legacy M4/3)
@@ -312,33 +311,33 @@ Requires **[Node.js](https://nodejs.org/) v18+** (zero `npm install` needed).
 
 ```bash
 # 1. Inspect header metadata (model, version, encMode, hashMode, MD5, entropy)
-node lumix_fw_tool.mjs info FIRMWARE.bin
+node open-camera-firmware.mjs info FIRMWARE.bin
 
 # 2. Decrypt & verify MD5 integrity
-node lumix_fw_tool.mjs decrypt FIRMWARE.bin FIRMWARE_DECRYPTED.bin
+node open-camera-firmware.mjs decrypt FIRMWARE.bin FIRMWARE_DECRYPTED.bin
 
 # 3. Instant X-ray scan (SDRAM VMA, code cave, service files, RAW/AVCHD, OSD battery lockout)
-node lumix_fw_tool.mjs scan FIRMWARE_DECRYPTED.bin
+node open-camera-firmware.mjs scan FIRMWARE_DECRYPTED.bin
 
 # 4. Unpack all internal partitions + partitions.json manifest
-node lumix_fw_tool.mjs unpack FIRMWARE_DECRYPTED.bin ./decrypted_partitions
+node open-camera-firmware.mjs unpack FIRMWARE_DECRYPTED.bin ./decrypted_partitions
 
 # 5. Repack edited partitions back into a decrypted firmware image
-node lumix_fw_tool.mjs repack FIRMWARE_DECRYPTED.bin ./decrypted_partitions FIRMWARE_MOD_DEC.bin
+node open-camera-firmware.mjs repack FIRMWARE_DECRYPTED.bin ./decrypted_partitions FIRMWARE_MOD_DEC.bin
 
 # 6. Re-encrypt & re-sign (recalculates MD5 @0x040, updates BCD version & bumps buildRev)
-node lumix_fw_tool.mjs encrypt FIRMWARE_MOD_DEC.bin FIRMWARE_CUSTOM.bin --version 1.40
+node open-camera-firmware.mjs encrypt FIRMWARE_MOD_DEC.bin FIRMWARE_CUSTOM.bin --version 1.40
 # Optional explicit build revision override:
-# node lumix_fw_tool.mjs encrypt FIRMWARE_MOD_DEC.bin FIRMWARE_CUSTOM.bin --version 1.40 --rev 0x004c
+# node open-camera-firmware.mjs encrypt FIRMWARE_MOD_DEC.bin FIRMWARE_CUSTOM.bin --version 1.40 --rev 0x004c
 
 # 7. Wrap 01_program.bin as an ELF32 EM_MN10300 for Ghidra (auto-detects SDRAM load address)
-node lumix_fw_tool.mjs wrap-elf decrypted_partitions/01_program.bin program.elf auto
+node open-camera-firmware.mjs wrap-elf decrypted_partitions/01_program.bin program.elf auto
 ```
 
 ### Custom Key Override
 If a Lumix model uses a different 16-byte MT19937 seed, pass `--key <32-hex-chars>` to `decrypt` or `encrypt`:
 ```bash
-node lumix_fw_tool.mjs decrypt MODEL.bin MODEL_DEC.bin --key 0c9ef8efe6cd114f1f441e3e6735c285
+node open-camera-firmware.mjs decrypt MODEL.bin MODEL_DEC.bin --key 0c9ef8efe6cd114f1f441e3e6735c285
 ```
 
 ---
