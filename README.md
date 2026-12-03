@@ -4,7 +4,7 @@
 
 | Verified Cameras | Companion Repos | Decompiled C Functions | Brands & Formats Supported |
 | :---: | :---: | :---: | :---: |
-| **126** *(54 Fujifilm + 3 Leica + 46 Lumix + 23 Nikon)* | **109** *(54 Fujifilm + 3 Leica + 43 Lumix + 9 Nikon)* | **1,000,000+** *(Ghidra 12.2)* | Lumix/Leica `UPD` (`encMode=1/2/3`, Raw M4/3) · Fujifilm `.DAT` (Type 3/4/5/6/7/8 + `LENGTH=`) · Nikon `.bin` (XOR + `nkpack`) |
+| **126** *(54 Fujifilm + 3 Leica + 46 Lumix + 23 Nikon)* | **119** *(54 Fujifilm + 3 Leica + 43 Lumix + 19 Nikon)* | **1,000,000+** *(Ghidra 12.2)* | Lumix/Leica `UPD` (`encMode=1/2/3`, Raw M4/3) · Fujifilm `.DAT` (Type 3/4/5/6/7/8 + `LENGTH=`) · Nikon `.bin` (XOR + `nkpack`) |
 
 **Navigation:** [Panasonic Lumix (47)](#panasonic-lumix-43-cfw-full--4-read-only) · [Leica (3)](#leica-3-cfw-full) · [Fujifilm (52)](#fujifilm-26-cfw-full--19-read-only--7-plaintext-length) · [Nikon (23)](#nikon-23-cfw-full) · [Architecture](#modular-architecture) · [Quick Start](#quick-start) · [Crypto Specs](#how-panasonic-upd-mode-2-works)
 
@@ -248,25 +248,25 @@ All 23 Nikon models below use the XOR-encrypted `nkpack` container format, with 
 
 | Model | SoC / CPU | Container | Support Level | Roundtrip SHA-256 | Companion Repo |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **COOLPIX A** | EXPEED 2 / 3 (FR80 / ARM) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | *Pending* |
-| **D300S** | EXPEED (FR80) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | *Pending* |
-| **D3100** | EXPEED 2 (FR80) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | *Pending* |
-| **D3200** | EXPEED 3 (FR80) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | *Pending* |
-| **D3300** | EXPEED 4 (ARM) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | *Pending* |
-| **D3S** | EXPEED (FR80) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | *Pending* |
-| **D4** | EXPEED 3 (FR80) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | *Pending* |
-| **D4S** | EXPEED 4 (ARM) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | *Pending* |
-| **D5000** | EXPEED (FR80) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | *Pending* |
-| **D5100** | EXPEED 2 (FR80) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | *Pending* |
-| **D5200** | EXPEED 3 (FR80) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | *Pending* |
-| **D5300** | EXPEED 4 (ARM) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | *Pending* |
-| **D5500** | EXPEED 4 (ARM) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | *Pending* |
-| **D600** | EXPEED 3 (FR80) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | *Pending* |
-| **D610** | EXPEED 3 (FR80) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | *Pending* |
-| **D7000** | EXPEED 2 (FR80) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | *Pending* |
-| **D7200** | EXPEED 4 (ARM) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | *Pending* |
-| **D750** | EXPEED 4 (ARM) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | *Pending* |
-| **D800** | EXPEED 3 (FR80) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | *Pending* |
+| **COOLPIX A** | EXPEED 2 / 3 (FR80 / ARM) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-a-firmware-tools](https://github.com/iampaulc/nikon-a-firmware-tools) |
+| **D300S** | EXPEED (FR80) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d300s-firmware-tools](https://github.com/iampaulc/nikon-d300s-firmware-tools) |
+| **D3100** | EXPEED 2 (FR80) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d3100-firmware-tools](https://github.com/iampaulc/nikon-d3100-firmware-tools) |
+| **D3200** | EXPEED 3 (FR80) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d3200-firmware-tools](https://github.com/iampaulc/nikon-d3200-firmware-tools) |
+| **D3300** | EXPEED 4 (ARM) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d3300-firmware-tools](https://github.com/iampaulc/nikon-d3300-firmware-tools) |
+| **D3S** | EXPEED (FR80) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d3s-firmware-tools](https://github.com/iampaulc/nikon-d3s-firmware-tools) |
+| **D4** | EXPEED 3 (FR80) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d4-firmware-tools](https://github.com/iampaulc/nikon-d4-firmware-tools) |
+| **D4S** | EXPEED 4 (ARM) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d4s-firmware-tools](https://github.com/iampaulc/nikon-d4s-firmware-tools) |
+| **D5000** | EXPEED (FR80) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d5000-firmware-tools](https://github.com/iampaulc/nikon-d5000-firmware-tools) |
+| **D5100** | EXPEED 2 (FR80) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d5100-firmware-tools](https://github.com/iampaulc/nikon-d5100-firmware-tools) |
+| **D5200** | EXPEED 3 (FR80) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d5200-firmware-tools](https://github.com/iampaulc/nikon-d5200-firmware-tools) |
+| **D5300** | EXPEED 4 (ARM) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d5300-firmware-tools](https://github.com/iampaulc/nikon-d5300-firmware-tools) |
+| **D5500** | EXPEED 4 (ARM) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d5500-firmware-tools](https://github.com/iampaulc/nikon-d5500-firmware-tools) |
+| **D600** | EXPEED 3 (FR80) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d600-firmware-tools](https://github.com/iampaulc/nikon-d600-firmware-tools) |
+| **D610** | EXPEED 3 (FR80) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d610-firmware-tools](https://github.com/iampaulc/nikon-d610-firmware-tools) |
+| **D7000** | EXPEED 2 (FR80) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d7000-firmware-tools](https://github.com/iampaulc/nikon-d7000-firmware-tools) |
+| **D7200** | EXPEED 4 (ARM) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d7200-firmware-tools](https://github.com/iampaulc/nikon-d7200-firmware-tools) |
+| **D750** | EXPEED 4 (ARM) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d750-firmware-tools](https://github.com/iampaulc/nikon-d750-firmware-tools) |
+| **D800** | EXPEED 3 (FR80) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d800-firmware-tools](https://github.com/iampaulc/nikon-d800-firmware-tools) |
 | **D800E** | EXPEED 3 (FR80) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | *Pending* |
 | **D810** | EXPEED 4 (ARM) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | *Pending* |
 | **D810A** | EXPEED 4 (ARM) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | *Pending* |
