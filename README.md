@@ -4,7 +4,7 @@
 
 | Verified Cameras | Companion Repos | Decompiled C Functions | Brands & Formats Supported |
 | :---: | :---: | :---: | :---: |
-| **126** *(54 Fujifilm + 3 Leica + 46 Lumix + 23 Nikon)* | **119** *(54 Fujifilm + 3 Leica + 43 Lumix + 19 Nikon)* | **1,000,000+** *(Ghidra 12.2)* | Lumix/Leica `UPD` (`encMode=1/2/3`, Raw M4/3) · Fujifilm `.DAT` (Type 3/4/5/6/7/8 + `LENGTH=`) · Nikon `.bin` (XOR + `nkpack`) |
+| **126** *(54 Fujifilm + 3 Leica + 46 Lumix + 23 Nikon)* | **123** *(54 Fujifilm + 3 Leica + 43 Lumix + 23 Nikon)* | **1,000,000+** *(Ghidra 12.2)* | Lumix/Leica `UPD` (`encMode=1/2/3`, Raw M4/3) · Fujifilm `.DAT` (Type 3/4/5/6/7/8 + `LENGTH=`) · Nikon `.bin` (XOR + `nkpack`) |
 
 **Navigation:** [Panasonic Lumix (47)](#panasonic-lumix-43-cfw-full--4-read-only) · [Leica (3)](#leica-3-cfw-full) · [Fujifilm (52)](#fujifilm-26-cfw-full--19-read-only--7-plaintext-length) · [Nikon (23)](#nikon-23-cfw-full) · [Architecture](#modular-architecture) · [Quick Start](#quick-start) · [Crypto Specs](#how-panasonic-upd-mode-2-works)
 
@@ -267,10 +267,10 @@ All 23 Nikon models below use the XOR-encrypted `nkpack` container format, with 
 | **D7200** | EXPEED 4 (ARM) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d7200-firmware-tools](https://github.com/iampaulc/nikon-d7200-firmware-tools) |
 | **D750** | EXPEED 4 (ARM) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d750-firmware-tools](https://github.com/iampaulc/nikon-d750-firmware-tools) |
 | **D800** | EXPEED 3 (FR80) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d800-firmware-tools](https://github.com/iampaulc/nikon-d800-firmware-tools) |
-| **D800E** | EXPEED 3 (FR80) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | *Pending* |
-| **D810** | EXPEED 4 (ARM) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | *Pending* |
-| **D810A** | EXPEED 4 (ARM) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | *Pending* |
-| **Df** | EXPEED 3 (FR80) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | *Pending* |
+| **D800E** | EXPEED 3 (FR80) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d800e-firmware-tools](https://github.com/iampaulc/nikon-d800e-firmware-tools) |
+| **D810** | EXPEED 4 (ARM) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d810-firmware-tools](https://github.com/iampaulc/nikon-d810-firmware-tools) |
+| **D810A** | EXPEED 4 (ARM) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-d810a-firmware-tools](https://github.com/iampaulc/nikon-d810a-firmware-tools) |
+| **Df** | EXPEED 3 (FR80) | XOR + `nkpack` | `CFW-FULL` | **100% Bit-for-Bit** | [nikon-df-firmware-tools](https://github.com/iampaulc/nikon-df-firmware-tools) |
 
 </details>
 
