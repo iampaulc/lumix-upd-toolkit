@@ -131,8 +131,8 @@ Keys indexed in [`keys.json`](./keys.json) (currently **DMC-GM1**, **DMC-GM5**) 
 
 | Model | Firmware Tested | Partitions | Support Level |
 | :--- | :--- | :--- | :--- |
-| **DMC-GM1** | `GM1__V11.bin` | 6 (6 encrypted) | **Read-only (`info`/`unpack`, 6/6 SHA-256 verified via `keys.json` — NO CFW)** |
-| **DMC-GM5** | `GM5__V11.bin` | 8 (8 encrypted) | **Read-only (`info`/`unpack`, 8/8 SHA-256 verified via `keys.json` — NO CFW)** |
+| **DMC-GM1** | `GM1__V11.bin` | 6 (6 encrypted) | **Read-only (`info`/`unpack`, 6/6 SHA-256 verified via `keys.json` — NO CFW)** · [lumix-gm1-firmware-tools](https://github.com/iampaulc/lumix-gm1-firmware-tools) |
+| **DMC-GM5** | `GM5__V11.bin` | 8 (8 encrypted) | **Read-only (`info`/`unpack`, 8/8 SHA-256 verified via `keys.json` — NO CFW)** · [lumix-gm5-firmware-tools](https://github.com/iampaulc/lumix-gm5-firmware-tools) |
 | **DMC-GX80 / DMC-GX85 / DMC-GX7MK2** *(ARMv7)* | `GX80_V13.bin` | 25 (4 plain/sparse, 21 encrypted) | **Read-only (`info`/`unpack`, 21/21 SHA-256 verified with `--key` — NO CFW)** |
 | **DMC-LF1** | `LF1__V12.bin` | 24 (8 plain/sparse, 16 encrypted) | **Partial (Read-only `info`/`unpack` — NO CFW)** |
 | **DMC-ZS60 / DMC-TZ80 / TZ81 / TZ82** | `ZS60_V12.bin` | 22 (4 plain/sparse, 18 encrypted) | **Partial (Read-only `info`/`unpack` — NO CFW)** |
