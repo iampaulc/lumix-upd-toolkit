@@ -4,9 +4,9 @@
 
 | Verified Cameras | Companion Repos | Decompiled C Functions | Brands & Formats Supported |
 | :---: | :---: | :---: | :---: |
-| **126** *(54 Fujifilm + 3 Leica + 46 Lumix + 23 Nikon)* | **123** *(54 Fujifilm + 3 Leica + 43 Lumix + 23 Nikon)* | **1,000,000+** *(Ghidra 12.2)* | Lumix/Leica `UPD` (`encMode=1/2/3`, Raw M4/3) · Fujifilm `.DAT` (Type 3/4/5/6/7/8 + `LENGTH=`) · Nikon `.bin` (XOR + `nkpack`) |
+| **128** *(54 Fujifilm + 3 Leica + 48 Lumix + 23 Nikon)* | **125** *(54 Fujifilm + 3 Leica + 45 Lumix + 23 Nikon)* | **1,000,000+** *(Ghidra 12.2)* | Lumix/Leica `UPD` (`encMode=1/2/3`, Raw M4/3) · Fujifilm `.DAT` (Type 3/4/5/6/7/8 + `LENGTH=`) · Nikon `.bin` (XOR + `nkpack`) |
 
-**Navigation:** [Panasonic Lumix (47)](#panasonic-lumix-43-cfw-full--4-read-only) · [Leica (3)](#leica-3-cfw-full) · [Fujifilm (52)](#fujifilm-26-cfw-full--19-read-only--7-plaintext-length) · [Nikon (23)](#nikon-23-cfw-full) · [Architecture](#modular-architecture) · [Quick Start](#quick-start) · [Crypto Specs](#how-panasonic-upd-mode-2-works)
+**Navigation:** [Panasonic Lumix (48)](#panasonic-lumix-43-cfw-full--6-read-only) · [Leica (3)](#leica-3-cfw-full) · [Fujifilm (52)](#fujifilm-26-cfw-full--19-read-only--7-plaintext-length) · [Nikon (23)](#nikon-23-cfw-full) · [Architecture](#modular-architecture) · [Quick Start](#quick-start) · [Crypto Specs](#how-panasonic-upd-mode-2-works)
 
 ---
 
@@ -117,7 +117,7 @@
 </details>
 
 <details>
-<summary><strong>Partial Support — <code>encMode=3 / hashMode=3</code> Read-Only, NO CFW (4 tested, 15+ confirmed — user-key 5-round AES-128-CBC decryption)</strong></summary>
+<summary><strong>Partial Support — <code>encMode=3 / hashMode=3</code> Read-Only, NO CFW (6 tested, 15+ confirmed — 5-round AES-128-CBC decryption)</strong></summary>
 
 `open-camera-firmware.mjs` (`info` and `unpack`) verifies the outer CRC-32 (`@0x040`) and parses the unencrypted container header (`"panasonic"` @ `0x200`, 64-byte **ECDSA P-256** signature @ `0x220`, inner `UPD\0` @ `0x2A0`, and 92-byte partition entries @ `0x2EC` containing each partition's 32-byte plaintext `SHA-256` and 16-byte `IV`).
 
@@ -131,8 +131,8 @@ Keys indexed in [`keys.json`](./keys.json) (currently **DMC-GM1**, **DMC-GM5**) 
 
 | Model | Firmware Tested | Partitions | Support Level |
 | :--- | :--- | :--- | :--- |
-| **DMC-GM1** | `GM1__V11.bin` | 6 (6 encrypted) | **Read-only (`info`/`unpack`, 6/6 SHA-256 verified via `keys.json` — NO CFW)** · [lumix-gm1-firmware-tools](https://github.com/iampaulc/lumix-gm1-firmware-tools) |
-| **DMC-GM5** | `GM5__V11.bin` | 8 (8 encrypted) | **Read-only (`info`/`unpack`, 8/8 SHA-256 verified via `keys.json` — NO CFW)** · [lumix-gm5-firmware-tools](https://github.com/iampaulc/lumix-gm5-firmware-tools) |
+| **DMC-GM1** | `GM1__V11.bin` | 6 partitions (decrypted via `keys.json`) | **Read-only (`info`/`unpack`, 6/6 SHA-256 verified — NO CFW)** · [lumix-gm1-firmware-tools](https://github.com/iampaulc/lumix-gm1-firmware-tools) |
+| **DMC-GM5** | `GM5__V11.bin` | 8 partitions (decrypted via `keys.json`) | **Read-only (`info`/`unpack`, 8/8 SHA-256 verified — NO CFW)** · [lumix-gm5-firmware-tools](https://github.com/iampaulc/lumix-gm5-firmware-tools) |
 | **DMC-GX80 / DMC-GX85 / DMC-GX7MK2** *(ARMv7)* | `GX80_V13.bin` | 25 (4 plain/sparse, 21 encrypted) | **Read-only (`info`/`unpack`, 21/21 SHA-256 verified with `--key` — NO CFW)** |
 | **DMC-LF1** | `LF1__V12.bin` | 24 (8 plain/sparse, 16 encrypted) | **Partial (Read-only `info`/`unpack` — NO CFW)** |
 | **DMC-ZS60 / DMC-TZ80 / TZ81 / TZ82** | `ZS60_V12.bin` | 22 (4 plain/sparse, 18 encrypted) | **Partial (Read-only `info`/`unpack` — NO CFW)** |
