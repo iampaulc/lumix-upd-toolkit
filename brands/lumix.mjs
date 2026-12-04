@@ -27,6 +27,17 @@ export function resolveEnc2Key(modelId, explicitKeyHex) {
   return Buffer.from(keyHex, 'hex');
 }
 
+function lookupCatalogKey(brandName, mode, modelId) {
+  if (!modelId) return null;
+  try {
+    const catalogPath = new URL('../keys.json', import.meta.url);
+    const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
+    return catalog?.[brandName]?.[mode]?.[modelId.toUpperCase()] ?? null;
+  } catch {
+    return null;
+  }
+}
+
 // Reduced-round AES-128-CBC (5 rounds) for encMode=3 partition decryption (user-supplied --key)
 const AES_SBOX = Uint8Array.from([
   0x63,0x7c,0x77,0x7b,0xf2,0x6b,0x6f,0xc5,0x30,0x01,0x67,0x2b,0xfe,0xd7,0xab,0x76,
@@ -481,12 +492,22 @@ export function cmdUnpack(inPlainPath, outDir, explicitKeyHex = null) {
   const parts = parsePartitions(plain);
   const isEnc3 = parts.length > 0 && parts[0].enc3 === true;
   let enc3Key = null;
-  if (isEnc3 && explicitKeyHex) {
-    const clean = explicitKeyHex.replace(/^0x/i, '').trim();
-    if (!/^[0-9a-fA-F]{32}$/.test(clean)) {
-      throw new Error('encMode=3 --key must be a 16-byte (32-hex-char) AES-128 key.');
+  if (isEnc3) {
+    let keyHex = explicitKeyHex;
+    if (!keyHex) {
+      const modelId = parseUpdHeader(plain).modelId;
+      keyHex = lookupCatalogKey('lumix', 'encMode3', modelId);
+      if (keyHex) {
+        console.log(`Using catalogued encMode=3 key for ${modelId} (from keys.json).`);
+      }
     }
-    enc3Key = Buffer.from(clean, 'hex');
+    if (keyHex) {
+      const clean = keyHex.replace(/^0x/i, '').trim();
+      if (!/^[0-9a-fA-F]{32}$/.test(clean)) {
+        throw new Error('encMode=3 --key must be a 16-byte (32-hex-char) AES-128 key.');
+      }
+      enc3Key = Buffer.from(clean, 'hex');
+    }
   }
 
   fs.mkdirSync(outDir, { recursive: true });
